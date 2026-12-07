@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UniLife</string>
+    <string name="logo_content_desc">Biểu tượng ứng dụng UniLife</string>
+    <string name="welcome_title">UniLife - Trợ lý học tập sinh viên</string>
+    <string name="welcome_status">Khởi tạo dự án thành công! Sẵn sàng phát triển các chức năng theo SRS v1.0.</string>
+    <string name="welcome_badge">Offline-First · Java &amp; XML · SQLite</string>
+</resources>
