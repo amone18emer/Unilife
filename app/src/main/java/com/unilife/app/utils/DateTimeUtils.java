@@ -124,6 +124,60 @@ public final class DateTimeUtils {
         return dueDateIso.trim().compareTo(todayIso.trim()) < 0;
     }
 
+    /**
+     * Kiểm tra bài tập đến hạn trong ngày hôm nay hoặc đã quá hạn (ngưỡng cảnh báo đỏ TBD-02: dưới 24 giờ).
+     */
+    public static boolean isOverdueOrDueToday(String dueDateIso, String todayIso) {
+        if (dueDateIso == null || todayIso == null) {
+            return false;
+        }
+        return dueDateIso.trim().compareTo(todayIso.trim()) <= 0;
+    }
+
+    /**
+     * Kiểm tra bài tập có hạn đúng vào ngày hôm nay hay không.
+     */
+    public static boolean isDueToday(String dueDateIso, String todayIso) {
+        if (dueDateIso == null || todayIso == null) {
+            return false;
+        }
+        return dueDateIso.trim().equals(todayIso.trim());
+    }
+
+    /**
+     * Phân tách ngày ISO {@code yyyy-MM-dd} thành mảng {@code [year, monthZeroBased, dayOfMonth]},
+     * hoặc trả về ngày hiện tại (UTC+7) nếu chuỗi rỗng/không hợp lệ.
+     */
+    public static int[] parseIsoDateParts(String isoDate) {
+        Calendar cal = Calendar.getInstance(VN_TIME_ZONE);
+        if (isoDate != null && isoDate.trim().matches("\\d{4}-\\d{2}-\\d{2}")) {
+            try {
+                Date parsed = createFormatter(ISO_DATE_PATTERN).parse(isoDate.trim());
+                if (parsed != null) {
+                    cal.setTime(parsed);
+                }
+            } catch (ParseException ignored) {
+                // Giữ nguyên ngày hiện tại
+            }
+        }
+        return new int[]{
+                cal.get(Calendar.YEAR),
+                cal.get(Calendar.MONTH),
+                cal.get(Calendar.DAY_OF_MONTH)
+        };
+    }
+
+    /**
+     * Phân tách giờ {@code HH:mm} thành mảng {@code [hour, minute]}, trả về mặc định nếu không hợp lệ.
+     */
+    public static int[] parseTimeParts(String timeHHmm, int defaultHour, int defaultMinute) {
+        Integer totalMinutes = parseTimeToMinutes(timeHHmm);
+        if (totalMinutes == null) {
+            return new int[]{defaultHour, defaultMinute};
+        }
+        return new int[]{totalMinutes / 60, totalMinutes % 60};
+    }
+
     private static Integer parseTimeToMinutes(String timeHHmm) {
         if (timeHHmm == null || !timeHHmm.trim().matches("\\d{2}:\\d{2}")) {
             return null;

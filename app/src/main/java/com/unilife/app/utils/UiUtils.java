@@ -1,0 +1,146 @@
+package com.unilife.app.utils;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ListAdapter;
+import android.widget.ListView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+
+import com.unilife.app.R;
+
+/**
+ * Các tiện ích giao diện dùng chung cho toàn bộ phân hệ Offline (NFR-06, NFR-13).
+ */
+public final class UiUtils {
+
+    private UiUtils() {
+    }
+
+    /**
+     * Hiển thị hộp thoại xác nhận trước khi xóa dữ liệu theo NFR-06.
+     */
+    public static void showDeleteConfirmDialog(Context context, String title, String message,
+                                               Runnable onConfirm) {
+        new AlertDialog.Builder(context)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(R.string.action_confirm, (dialog, which) -> {
+                    if (onConfirm != null) {
+                        onConfirm.run();
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    /**
+     * Chuyển đổi mã màu HEX sang int an toàn, trả về màu mặc định nếu chuỗi không hợp lệ.
+     */
+    public static int parseColorSafe(String colorHex, int fallbackColor) {
+        if (colorHex == null || colorHex.trim().isEmpty()) {
+            return fallbackColor;
+        }
+        try {
+            return Color.parseColor(colorHex.trim());
+        } catch (IllegalArgumentException e) {
+            return fallbackColor;
+        }
+    }
+
+    /**
+     * Tính lại chiều cao thực của ListView đặt bên trong ScrollView (phục vụ khối Checklist trên MH-06).
+     */
+    public static void setListViewHeightBasedOnChildren(ListView listView) {
+        ListAdapter adapter = listView.getAdapter();
+        if (adapter == null) {
+            return;
+        }
+        int width = listView.getWidth();
+        if (width <= 0) {
+            listView.post(() -> setListViewHeightBasedOnChildren(listView));
+            return;
+        }
+        int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.AT_MOST);
+        int totalHeight = 0;
+        for (int i = 0; i < adapter.getCount(); i++) {
+            View listItem = adapter.getView(i, null, listView);
+            listItem.measure(widthMeasureSpec, View.MeasureSpec.UNSPECIFIED);
+            totalHeight += listItem.getMeasuredHeight();
+        }
+        ViewGroup.LayoutParams params = listView.getLayoutParams();
+        int dividerHeight = listView.getDividerHeight() * Math.max(0, adapter.getCount() - 1);
+        params.height = totalHeight + dividerHeight + listView.getPaddingTop() + listView.getPaddingBottom();
+        listView.setLayoutParams(params);
+        listView.requestLayout();
+    }
+
+    /**
+     * Cập nhật trạng thái chọn cho một tab trong Bottom Nav.
+     */
+    public static void styleBottomNavTab(Activity activity, ImageView icon, TextView label, boolean isActive) {
+        int color = ContextCompat.getColor(activity, isActive ? R.color.primary : R.color.text_secondary);
+        if (icon != null) {
+            icon.setColorFilter(color);
+        }
+        if (label != null) {
+            label.setTextColor(color);
+            label.setTypeface(null, isActive ? Typeface.BOLD : Typeface.NORMAL);
+        }
+    }
+
+    public interface OnColorSelectedListener {
+        void onColorSelected(String colorHex);
+    }
+
+    /**
+     * Tạo hàng chọn màu tròn dùng chung cho form Lịch học (MH-02) và Chi tiết ghi chú (MH-06).
+     */
+    public static void buildColorPicker(Context context, LinearLayout container,
+                                        String[] colorHexList, String initialColorHex,
+                                        OnColorSelectedListener listener) {
+        container.removeAllViews();
+        int sizePx = (int) (30 * context.getResources().getDisplayMetrics().density);
+        int marginPx = (int) (10 * context.getResources().getDisplayMetrics().density);
+        int selectedBorder = ContextCompat.getColor(context, R.color.text_primary);
+
+        View[] swatchViews = new View[colorHexList.length];
+        for (int i = 0; i < colorHexList.length; i++) {
+            final String hex = colorHexList[i];
+            View swatch = new View(context);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(sizePx, sizePx);
+            lp.setMarginEnd(marginPx);
+            swatch.setLayoutParams(lp);
+            swatchViews[i] = swatch;
+
+            updateColorSwatch(swatch, hex, hex.equalsIgnoreCase(initialColorHex), selectedBorder);
+            swatch.setOnClickListener(v -> {
+                for (int j = 0; j < colorHexList.length; j++) {
+                    updateColorSwatch(swatchViews[j], colorHexList[j],
+                            colorHexList[j].equalsIgnoreCase(hex), selectedBorder);
+                }
+                if (listener != null) {
+                    listener.onColorSelected(hex);
+                }
+            });
+            container.addView(swatch);
+        }
+    }
+
+    private static void updateColorSwatch(View view, String hex, boolean isSelected, int selectedBorder) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.OVAL);
+        gd.setColor(Color.parseColor(hex));
+        gd.setStroke(isSelected ? 6 : 2, isSelected ? selectedBorder : Color.LTGRAY);
+        view.setBackground(gd);
+    }
+}

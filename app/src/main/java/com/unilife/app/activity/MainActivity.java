@@ -1,20 +1,257 @@
 package com.unilife.app.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
+import com.google.android.material.card.MaterialCardView;
 import com.unilife.app.R;
+import com.unilife.app.database.DeadlineDao;
+import com.unilife.app.database.NoteDao;
+import com.unilife.app.database.ScheduleDao;
+import com.unilife.app.model.Deadline;
+import com.unilife.app.model.Note;
+import com.unilife.app.model.Schedule;
+import com.unilife.app.utils.DateTimeUtils;
+import com.unilife.app.utils.NavHelper;
+import com.unilife.app.utils.UiUtils;
+
+import java.util.List;
 
 /**
- * MH-01: Màn hình Trang chủ tổng hợp (Dashboard) của ứng dụng UniLife.
- * Hiện tại đang ở trạng thái khung khởi tạo (scaffold) theo đặc tả SRS v1.0.
+ * MH-01: Màn hình Trang chủ tổng hợp (Dashboard) của ứng dụng UniLife (FR-01, BR-03, BR-04).
  */
 public class MainActivity extends AppCompatActivity {
+
+    private static final int MAX_HOME_DEADLINES = 3;
+
+    private ScheduleDao scheduleDao;
+    private DeadlineDao deadlineDao;
+    private NoteDao noteDao;
+
+    private TextView tvHomeDateSubtitle;
+    private TextView tvNextScheduleDayBadge;
+    private LinearLayout llNextScheduleContent;
+    private View viewNextScheduleColor;
+    private TextView tvNextScheduleSubject;
+    private TextView tvNextScheduleTime;
+    private TextView tvNextScheduleMeta;
+    private LinearLayout llNextScheduleEmpty;
+
+    private LinearLayout llUpcomingDeadlines;
+    private TextView tvUpcomingDeadlinesEmpty;
+    private LinearLayout llPinnedNotes;
+    private TextView tvPinnedNotesEmpty;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        scheduleDao = new ScheduleDao(this);
+        deadlineDao = new DeadlineDao(this);
+        noteDao = new NoteDao(this);
+
+        bindViews();
+        setupNavigationAndActions();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        NavHelper.setupBottomNav(this, NavHelper.TAB_HOME);
+        refreshDashboard();
+    }
+
+    private void bindViews() {
+        tvHomeDateSubtitle = findViewById(R.id.tvHomeDateSubtitle);
+        tvNextScheduleDayBadge = findViewById(R.id.tvNextScheduleDayBadge);
+        llNextScheduleContent = findViewById(R.id.llNextScheduleContent);
+        viewNextScheduleColor = findViewById(R.id.viewNextScheduleColor);
+        tvNextScheduleSubject = findViewById(R.id.tvNextScheduleSubject);
+        tvNextScheduleTime = findViewById(R.id.tvNextScheduleTime);
+        tvNextScheduleMeta = findViewById(R.id.tvNextScheduleMeta);
+        llNextScheduleEmpty = findViewById(R.id.llNextScheduleEmpty);
+
+        llUpcomingDeadlines = findViewById(R.id.llUpcomingDeadlines);
+        tvUpcomingDeadlinesEmpty = findViewById(R.id.tvUpcomingDeadlinesEmpty);
+        llPinnedNotes = findViewById(R.id.llPinnedNotes);
+        tvPinnedNotesEmpty = findViewById(R.id.tvPinnedNotesEmpty);
+    }
+
+    private void setupNavigationAndActions() {
+        NavHelper.setupBottomNav(this, NavHelper.TAB_HOME);
+
+        findViewById(R.id.btnHomeSync).setOnClickListener(v ->
+                Toast.makeText(this, R.string.home_sync_phase3_notice, Toast.LENGTH_SHORT).show());
+
+        findViewById(R.id.cardNextSchedule).setOnClickListener(v ->
+                NavHelper.navigateTo(this, ScheduleActivity.class));
+        findViewById(R.id.cardUtilSchedule).setOnClickListener(v ->
+                NavHelper.navigateTo(this, ScheduleActivity.class));
+        findViewById(R.id.cardUtilDeadline).setOnClickListener(v ->
+                NavHelper.navigateTo(this, DeadlineActivity.class));
+        findViewById(R.id.cardUtilGpa).setOnClickListener(v ->
+                startActivity(new Intent(this, GpaActivity.class)));
+        findViewById(R.id.cardUtilNote).setOnClickListener(v ->
+                NavHelper.navigateTo(this, NoteActivity.class));
+
+        findViewById(R.id.tvHomeSeeAllDeadlines).setOnClickListener(v ->
+                NavHelper.navigateTo(this, DeadlineActivity.class));
+        findViewById(R.id.tvHomeSeeAllNotes).setOnClickListener(v ->
+                NavHelper.navigateTo(this, NoteActivity.class));
+    }
+
+    private void refreshDashboard() {
+        int todayDow = DateTimeUtils.getCurrentDayOfWeek();
+        String nowHHmm = DateTimeUtils.getCurrentTimeHHmm();
+        String todayDisplay = DateTimeUtils.formatDisplayDate(DateTimeUtils.getTodayIsoDate());
+        tvHomeDateSubtitle.setText(DateTimeUtils.getDayOfWeekLabel(todayDow) + " · " + todayDisplay);
+
+        renderNextSchedule(todayDow, nowHHmm);
+        renderUpcomingDeadlines();
+        renderPinnedNotes();
+    }
+
+    private void renderNextSchedule(int todayDow, String nowHHmm) {
+        Schedule next = scheduleDao.getNextSchedule(todayDow, nowHHmm);
+        if (next == null) {
+            llNextScheduleContent.setVisibility(View.GONE);
+            tvNextScheduleDayBadge.setVisibility(View.GONE);
+            llNextScheduleEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        llNextScheduleEmpty.setVisibility(View.GONE);
+        llNextScheduleContent.setVisibility(View.VISIBLE);
+        tvNextScheduleDayBadge.setVisibility(View.VISIBLE);
+
+        boolean isLaterToday = next.getDayOfWeek() == todayDow
+                && next.getStartTime() != null
+                && next.getStartTime().compareTo(nowHHmm) > 0;
+        tvNextScheduleDayBadge.setText(isLaterToday
+                ? getString(R.string.home_today_label)
+                : DateTimeUtils.getDayOfWeekLabel(next.getDayOfWeek()));
+
+        int accentColor = UiUtils.parseColorSafe(next.getColorHex(),
+                ContextCompat.getColor(this, R.color.primary));
+        viewNextScheduleColor.setBackgroundColor(accentColor);
+        tvNextScheduleSubject.setText(next.getSubjectName());
+        tvNextScheduleTime.setText(getString(R.string.schedule_time_range,
+                next.getStartTime(), next.getEndTime()));
+
+        String roomText = (next.getRoom() != null && !next.getRoom().trim().isEmpty())
+                ? getString(R.string.schedule_room_prefix, next.getRoom().trim())
+                : getString(R.string.schedule_no_room);
+        if (next.getLecturer() != null && !next.getLecturer().trim().isEmpty()) {
+            roomText += " · " + getString(R.string.schedule_lecturer_prefix, next.getLecturer().trim());
+        }
+        tvNextScheduleMeta.setText(roomText);
+    }
+
+    private void renderUpcomingDeadlines() {
+        llUpcomingDeadlines.removeAllViews();
+        List<Deadline> upcoming = deadlineDao.getUpcomingDeadlines(MAX_HOME_DEADLINES);
+        if (upcoming.isEmpty()) {
+            tvUpcomingDeadlinesEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+        tvUpcomingDeadlinesEmpty.setVisibility(View.GONE);
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        String todayIso = DateTimeUtils.getTodayIsoDate();
+
+        for (Deadline d : upcoming) {
+            View itemView = inflater.inflate(R.layout.item_home_deadline, llUpcomingDeadlines, false);
+            TextView tvTitle = itemView.findViewById(R.id.tvHomeDeadlineTitle);
+            TextView tvMeta = itemView.findViewById(R.id.tvHomeDeadlineMeta);
+            TextView tvPriority = itemView.findViewById(R.id.tvHomeDeadlinePriority);
+
+            tvTitle.setText(d.getTitle());
+
+            StringBuilder meta = new StringBuilder();
+            if (d.getSubjectName() != null && !d.getSubjectName().trim().isEmpty()) {
+                meta.append(d.getSubjectName().trim()).append(" · ");
+            }
+            meta.append(getString(R.string.deadline_due_prefix,
+                    DateTimeUtils.formatDisplayDate(d.getDueDate())));
+            tvMeta.setText(meta.toString());
+
+            if (DateTimeUtils.isOverdueOrDueToday(d.getDueDate(), todayIso)) {
+                tvMeta.setTextColor(ContextCompat.getColor(this, R.color.status_danger));
+            }
+
+            bindPriorityChip(tvPriority, d.getPriority());
+            itemView.setOnClickListener(v -> NavHelper.navigateTo(this, DeadlineActivity.class));
+            llUpcomingDeadlines.addView(itemView);
+        }
+    }
+
+    private void bindPriorityChip(TextView tvPriority, String priority) {
+        if (Deadline.PRIORITY_HIGH.equals(priority)) {
+            tvPriority.setText(R.string.deadline_priority_high);
+            tvPriority.setTextColor(ContextCompat.getColor(this, R.color.status_danger));
+            tvPriority.setBackgroundColor(ContextCompat.getColor(this, R.color.status_danger_bg));
+        } else if (Deadline.PRIORITY_LOW.equals(priority)) {
+            tvPriority.setText(R.string.deadline_priority_low);
+            tvPriority.setTextColor(ContextCompat.getColor(this, R.color.status_success));
+            tvPriority.setBackgroundColor(ContextCompat.getColor(this, R.color.status_success_bg));
+        } else {
+            tvPriority.setText(R.string.deadline_priority_medium);
+            tvPriority.setTextColor(ContextCompat.getColor(this, R.color.status_warning));
+            tvPriority.setBackgroundColor(ContextCompat.getColor(this, R.color.status_warning_bg));
+        }
+    }
+
+    private void renderPinnedNotes() {
+        llPinnedNotes.removeAllViews();
+        List<Note> pinnedNotes = noteDao.getPinnedNotes();
+        if (pinnedNotes.isEmpty()) {
+            tvPinnedNotesEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+        tvPinnedNotesEmpty.setVisibility(View.GONE);
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        int whiteColor = ContextCompat.getColor(this, R.color.surface_white);
+
+        for (Note note : pinnedNotes) {
+            View itemView = inflater.inflate(R.layout.item_home_pinned_note, llPinnedNotes, false);
+            MaterialCardView card = itemView.findViewById(R.id.cardHomePinnedNote);
+            TextView tvTitle = itemView.findViewById(R.id.tvHomeNoteTitle);
+            TextView tvSubject = itemView.findViewById(R.id.tvHomeNoteSubject);
+            TextView tvPreview = itemView.findViewById(R.id.tvHomeNotePreview);
+
+            card.setCardBackgroundColor(UiUtils.parseColorSafe(note.getColorHex(), whiteColor));
+            tvTitle.setText(note.getTitle());
+
+            if (note.getSubjectTag() != null && !note.getSubjectTag().trim().isEmpty()) {
+                tvSubject.setVisibility(View.VISIBLE);
+                tvSubject.setText(note.getSubjectTag().trim());
+            } else {
+                tvSubject.setVisibility(View.GONE);
+            }
+
+            if (note.getContent() != null && !note.getContent().trim().isEmpty()) {
+                tvPreview.setVisibility(View.VISIBLE);
+                tvPreview.setText(note.getContent().trim());
+            } else {
+                tvPreview.setVisibility(View.GONE);
+            }
+
+            itemView.setOnClickListener(v -> {
+                Intent intent = new Intent(this, NoteDetailActivity.class);
+                intent.putExtra(NoteDetailActivity.EXTRA_NOTE_ID, note.getId());
+                startActivity(intent);
+            });
+            llPinnedNotes.addView(itemView);
+        }
     }
 }

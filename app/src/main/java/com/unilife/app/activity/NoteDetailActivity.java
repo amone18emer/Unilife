@@ -1,0 +1,294 @@
+package com.unilife.app.activity;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+
+import com.unilife.app.R;
+import com.unilife.app.adapter.ChecklistAdapter;
+import com.unilife.app.database.NoteChecklistDao;
+import com.unilife.app.database.NoteDao;
+import com.unilife.app.database.ScheduleDao;
+import com.unilife.app.model.Note;
+import com.unilife.app.model.NoteChecklist;
+import com.unilife.app.utils.NoteTemplateUtils;
+import com.unilife.app.utils.UiUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * MH-06: Màn hình Chi tiết / Soạn thảo Ghi chú và Khối Checklist (FR-05, FR-06, FR-07.1, BR-07).
+ */
+public class NoteDetailActivity extends AppCompatActivity
+        implements ChecklistAdapter.OnChecklistActionListener {
+
+    public static final String EXTRA_NOTE_ID = "extra_note_id";
+    public static final String EXTRA_TEMPLATE_TYPE = "extra_template_type";
+
+    private static final String[] PASTEL_COLORS = {
+            "#FFFFFF", "#FFF9C4", "#E8F5E9", "#E3F2FD", "#FCE4EC"
+    };
+
+    private NoteDao noteDao;
+    private NoteChecklistDao checklistDao;
+    private ScheduleDao scheduleDao;
+
+    private LinearLayout rootNoteDetail;
+    private TextView tvHeader;
+    private ImageButton btnPin;
+    private ImageButton btnDelete;
+    private EditText edtTitle;
+    private AutoCompleteTextView actvSubjectTag;
+    private EditText edtContent;
+    private EditText edtChecklistInput;
+    private TextView tvChecklistProgress;
+    private ListView lvChecklists;
+
+    private ChecklistAdapter checklistAdapter;
+    private final List<NoteChecklist> checklistItems = new ArrayList<>();
+
+    private Note currentNote;
+    private boolean isEditMode = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_note_detail);
+
+        noteDao = new NoteDao(this);
+        checklistDao = new NoteChecklistDao(this);
+        scheduleDao = new ScheduleDao(this);
+
+        bindViews();
+        loadNoteOrCreateNew();
+        setupListeners();
+        renderNoteToForm();
+    }
+
+    private void bindViews() {
+        rootNoteDetail = findViewById(R.id.rootNoteDetail);
+        tvHeader = findViewById(R.id.tvNoteDetailHeader);
+        btnPin = findViewById(R.id.btnNotePin);
+        btnDelete = findViewById(R.id.btnNoteDelete);
+        edtTitle = findViewById(R.id.edtNoteTitle);
+        actvSubjectTag = findViewById(R.id.actvNoteSubjectTag);
+        edtContent = findViewById(R.id.edtNoteContent);
+        edtChecklistInput = findViewById(R.id.edtChecklistInput);
+        tvChecklistProgress = findViewById(R.id.tvChecklistProgress);
+        lvChecklists = findViewById(R.id.lvNoteChecklists);
+
+        lvChecklists.setEmptyView(findViewById(R.id.tvChecklistEmpty));
+        checklistAdapter = new ChecklistAdapter(this, this);
+        lvChecklists.setAdapter(checklistAdapter);
+
+        // FR-07.1: Gợi ý môn học từ Lịch học
+        ArrayAdapter<String> subjectAdapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_dropdown_item_1line,
+                scheduleDao.getDistinctSubjectNames());
+        actvSubjectTag.setAdapter(subjectAdapter);
+        actvSubjectTag.setOnClickListener(v -> actvSubjectTag.showDropDown());
+    }
+
+    private void loadNoteOrCreateNew() {
+        long noteId = getIntent().getLongExtra(EXTRA_NOTE_ID, -1L);
+        if (noteId > 0) {
+            Note loaded = noteDao.getById(noteId);
+            if (loaded != null) {
+                currentNote = loaded;
+                isEditMode = true;
+                checklistItems.clear();
+                checklistItems.addAll(checklistDao.getByNoteSyncId(currentNote.getSyncId()));
+                return;
+            }
+        }
+
+        isEditMode = false;
+        currentNote = new Note();
+        currentNote.setSyncId(UUID.randomUUID().toString());
+        String templateType = getIntent().getStringExtra(EXTRA_TEMPLATE_TYPE);
+        currentNote.setTemplateType(templateType);
+        currentNote.setContent(NoteTemplateUtils.getTemplateContent(templateType));
+        currentNote.setColorHex(Note.DEFAULT_COLOR_HEX);
+    }
+
+    private void setupListeners() {
+        findViewById(R.id.btnNoteBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnNoteSave).setOnClickListener(v -> saveNote());
+
+        btnPin.setOnClickListener(v -> {
+            currentNote.setPinned(!currentNote.isPinned());
+            updatePinButtonState();
+            if (isEditMode && currentNote.getId() > 0) {
+                noteDao.update(currentNote);
+            }
+            Toast.makeText(this,
+                    currentNote.isPinned() ? R.string.note_pinned_toast : R.string.note_unpinned_toast,
+                    Toast.LENGTH_SHORT).show();
+        });
+
+        btnDelete.setOnClickListener(v -> {
+            if (!isEditMode || currentNote.getId() <= 0) {
+                return;
+            }
+            String titleForDialog = currentNote.getTitle() != null && !currentNote.getTitle().trim().isEmpty()
+                    ? currentNote.getTitle()
+                    : edtTitle.getText().toString().trim();
+            UiUtils.showDeleteConfirmDialog(
+                    this,
+                    getString(R.string.note_delete_title),
+                    getString(R.string.note_delete_message, titleForDialog),
+                    () -> {
+                        noteDao.softDeleteWithChecklists(currentNote.getId(), currentNote.getSyncId());
+                        Toast.makeText(this, R.string.note_deleted_success, Toast.LENGTH_SHORT).show();
+                        finish();
+                    });
+        });
+
+        findViewById(R.id.btnAddChecklistItem).setOnClickListener(v -> addChecklistItem());
+
+        LinearLayout llColorPicker = findViewById(R.id.llNoteColorPicker);
+        UiUtils.buildColorPicker(this, llColorPicker, PASTEL_COLORS, currentNote.getColorHex(),
+                colorHex -> {
+                    currentNote.setColorHex(colorHex);
+                    applyBackgroundColor();
+                });
+    }
+
+    private void renderNoteToForm() {
+        tvHeader.setText(isEditMode ? R.string.note_detail_title_edit : R.string.note_detail_title_new);
+        btnDelete.setVisibility(isEditMode ? View.VISIBLE : View.GONE);
+
+        edtTitle.setText(currentNote.getTitle());
+        actvSubjectTag.setText(currentNote.getSubjectTag());
+        edtContent.setText(currentNote.getContent());
+
+        updatePinButtonState();
+        applyBackgroundColor();
+        refreshChecklistUi();
+    }
+
+    private void updatePinButtonState() {
+        int color = ContextCompat.getColor(this,
+                currentNote.isPinned() ? R.color.primary : R.color.text_secondary);
+        btnPin.setColorFilter(color);
+    }
+
+    private void applyBackgroundColor() {
+        int white = ContextCompat.getColor(this, R.color.surface_white);
+        rootNoteDetail.setBackgroundColor(UiUtils.parseColorSafe(currentNote.getColorHex(), white));
+    }
+
+    private void addChecklistItem() {
+        edtChecklistInput.setError(null);
+        String text = edtChecklistInput.getText().toString().trim();
+        if (text.isEmpty()) {
+            edtChecklistInput.setError(getString(R.string.note_error_checklist_empty));
+            edtChecklistInput.requestFocus();
+            return;
+        }
+
+        NoteChecklist item = new NoteChecklist(
+                currentNote.getSyncId(),
+                text,
+                0,
+                checklistItems.size()
+        );
+
+        if (isEditMode && currentNote.getId() > 0) {
+            long id = checklistDao.insert(item);
+            item.setId(id);
+        }
+        checklistItems.add(item);
+        edtChecklistInput.setText("");
+        refreshChecklistUi();
+    }
+
+    private void refreshChecklistUi() {
+        checklistAdapter.setItems(checklistItems);
+        UiUtils.setListViewHeightBasedOnChildren(lvChecklists);
+
+        int total = checklistItems.size();
+        if (total == 0) {
+            tvChecklistProgress.setVisibility(View.GONE);
+        } else {
+            int checkedCount = 0;
+            for (NoteChecklist item : checklistItems) {
+                if (item.isChecked()) {
+                    checkedCount++;
+                }
+            }
+            tvChecklistProgress.setVisibility(View.VISIBLE);
+            tvChecklistProgress.setText(getString(R.string.note_checklist_progress, checkedCount, total));
+        }
+    }
+
+    private void saveNote() {
+        edtTitle.setError(null);
+        String title = edtTitle.getText().toString().trim();
+        if (title.isEmpty()) {
+            edtTitle.setError(getString(R.string.note_error_title_empty));
+            edtTitle.requestFocus();
+            return;
+        }
+
+        currentNote.setTitle(title);
+        currentNote.setSubjectTag(actvSubjectTag.getText().toString().trim());
+        currentNote.setContent(edtContent.getText().toString());
+
+        if (isEditMode && currentNote.getId() > 0) {
+            noteDao.update(currentNote);
+        } else {
+            long newId = noteDao.insert(currentNote);
+            currentNote.setId(newId);
+            isEditMode = true;
+            for (int i = 0; i < checklistItems.size(); i++) {
+                NoteChecklist item = checklistItems.get(i);
+                item.setNoteSyncId(currentNote.getSyncId());
+                item.setSortOrder(i);
+                if (item.getId() <= 0) {
+                    long itemId = checklistDao.insert(item);
+                    item.setId(itemId);
+                }
+            }
+        }
+
+        Toast.makeText(this, R.string.note_saved_success, Toast.LENGTH_SHORT).show();
+        finish();
+    }
+
+    @Override
+    public void onToggleChecked(NoteChecklist item, boolean isChecked) {
+        item.setChecked(isChecked);
+        if (item.getId() > 0) {
+            checklistDao.updateChecked(item.getId(), isChecked);
+        }
+        refreshChecklistUi();
+    }
+
+    @Override
+    public void onDeleteItem(NoteChecklist item) {
+        UiUtils.showDeleteConfirmDialog(
+                this,
+                getString(R.string.note_checklist_delete_title),
+                getString(R.string.note_checklist_delete_message, item.getItemText()),
+                () -> {
+                    if (item.getId() > 0) {
+                        checklistDao.softDelete(item.getId());
+                    }
+                    checklistItems.remove(item);
+                    refreshChecklistUi();
+                });
+    }
+}

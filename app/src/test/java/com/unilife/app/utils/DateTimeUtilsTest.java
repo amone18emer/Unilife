@@ -33,4 +33,25 @@ public class DateTimeUtilsTest {
         assertEquals(6, DateTimeUtils.toUniLifeDayOfWeek(Calendar.FRIDAY));
         assertEquals(8, DateTimeUtils.toUniLifeDayOfWeek(Calendar.SUNDAY));
     }
+
+    @Test
+    public void dueDateUrgency_checksOverdueAndToday() {
+        assertTrue(DateTimeUtils.isOverdue("2026-12-07", "2026-12-08"));
+        assertFalse(DateTimeUtils.isOverdue("2026-12-08", "2026-12-08"));
+        assertTrue(DateTimeUtils.isDueToday("2026-12-08", "2026-12-08"));
+        assertTrue(DateTimeUtils.isOverdueOrDueToday("2026-12-08", "2026-12-08"));
+        assertTrue(DateTimeUtils.isOverdueOrDueToday("2026-12-07", "2026-12-08"));
+        assertFalse(DateTimeUtils.isOverdueOrDueToday("2026-12-09", "2026-12-08"));
+    }
+
+    @Test
+    public void parseTimeParts_parsesValidAndFallsBackOnInvalid() {
+        int[] valid = DateTimeUtils.parseTimeParts("13:45", 7, 0);
+        assertEquals(13, valid[0]);
+        assertEquals(45, valid[1]);
+
+        int[] fallback = DateTimeUtils.parseTimeParts("invalid", 7, 0);
+        assertEquals(7, fallback[0]);
+        assertEquals(0, fallback[1]);
+    }
 }
