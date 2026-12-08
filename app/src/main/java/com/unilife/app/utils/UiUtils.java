@@ -67,13 +67,30 @@ public final class UiUtils {
      * Tính lại chiều cao thực của ListView đặt bên trong ScrollView (phục vụ khối Checklist trên MH-06).
      */
     public static void setListViewHeightBasedOnChildren(ListView listView) {
+        setListViewHeightBasedOnChildren(listView, 0);
+    }
+
+    private static void setListViewHeightBasedOnChildren(ListView listView, int retryCount) {
         ListAdapter adapter = listView.getAdapter();
-        if (adapter == null) {
+        if (adapter == null || adapter.getCount() == 0 || listView.getVisibility() == View.GONE) {
+            ViewGroup.LayoutParams params = listView.getLayoutParams();
+            if (params != null && params.height != 0) {
+                params.height = 0;
+                listView.setLayoutParams(params);
+            }
             return;
         }
         int width = listView.getWidth();
+        if (width <= 0 && listView.getParent() instanceof View) {
+            View parent = (View) listView.getParent();
+            if (parent.getWidth() > 0) {
+                width = Math.max(0, parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight());
+            }
+        }
         if (width <= 0) {
-            listView.post(() -> setListViewHeightBasedOnChildren(listView));
+            if (retryCount < 3) {
+                listView.post(() -> setListViewHeightBasedOnChildren(listView, retryCount + 1));
+            }
             return;
         }
         int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.AT_MOST);
