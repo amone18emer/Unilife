@@ -13,8 +13,10 @@
     <!-- MH-01: Trang chủ tổng hợp (FR-01) -->
     <string name="home_greeting">Trợ lý học tập sinh viên</string>
     <string name="home_offline_badge">Chế độ Offline · Dữ liệu lưu trên máy</string>
+    <string name="home_sync_pending_badge">Đã đăng nhập · Có %1$d thay đổi chưa đồng bộ</string>
+    <string name="home_sync_synced_badge">Đã đồng bộ lúc %1$s</string>
+    <string name="home_sync_ready_badge">Đã đăng nhập · Sẵn sàng đồng bộ</string>
     <string name="home_sync_desc">Đồng bộ đám mây</string>
-    <string name="home_sync_phase3_notice">Tính năng đồng bộ Firebase sẽ mở ở Giai đoạn 3. Dữ liệu đang được lưu an toàn trên máy.</string>
     <string name="home_next_schedule_title">Lịch học tiếp theo</string>
     <string name="home_next_schedule_empty">Chưa có lịch học nào</string>
     <string name="home_next_schedule_empty_hint">Chạm vào Lịch học để thêm thời khóa biểu tuần của bạn</string>
@@ -183,6 +185,57 @@
     <string name="note_unsaved_message">Ghi chú có thay đổi chưa được lưu. Bạn muốn lưu trước khi thoát không?</string>
     <string name="note_unsaved_discard">Bỏ thay đổi</string>
     <string name="note_unsaved_stay">Ở lại</string>
+
+    <!-- MH-07: Đăng nhập / Đăng ký (FR-08, LG-02) -->
+    <string name="auth_screen_title">Tài khoản &amp; Đồng bộ</string>
+    <string name="auth_header_title">Đồng bộ đám mây UniLife</string>
+    <string name="auth_header_subtitle">Đăng nhập để sao lưu lịch học, deadline, điểm số và ghi chú lên Cloud Firestore. Chế độ Offline vẫn hoạt động đầy đủ khi không đăng nhập.</string>
+    <string name="auth_field_email">Email sinh viên</string>
+    <string name="auth_field_password">Mật khẩu (tối thiểu 6 ký tự)</string>
+    <string name="auth_consent_text">Tôi đồng ý lưu trữ email và dữ liệu học tập cá nhân lên Cloud Firestore để đồng bộ đa thiết bị (tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15).</string>
+    <string name="auth_btn_login">Đăng nhập</string>
+    <string name="auth_btn_register">Đăng ký tài khoản mới</string>
+    <string name="auth_btn_continue_offline">Tiếp tục chế độ Offline</string>
+    <string name="auth_error_email_empty">Vui lòng nhập địa chỉ email</string>
+    <string name="auth_error_email_invalid">Địa chỉ email không đúng định dạng</string>
+    <string name="auth_error_password_empty">Vui lòng nhập mật khẩu</string>
+    <string name="auth_error_password_short">Mật khẩu phải có ít nhất 6 ký tự</string>
+    <string name="auth_error_consent_required">Vui lòng tích chọn đồng ý lưu trữ dữ liệu trên Cloud Firestore</string>
+    <string name="auth_login_success">Đăng nhập thành công</string>
+    <string name="auth_register_success">Đăng ký tài khoản thành công</string>
+    <string name="auth_error_wrong_credentials">Email hoặc mật khẩu không chính xác</string>
+    <string name="auth_error_email_in_use">Email này đã được đăng ký trước đó</string>
+    <string name="auth_error_weak_password">Mật khẩu quá yếu, vui lòng chọn mật khẩu mạnh hơn</string>
+    <string name="auth_error_invalid_email">Email không hợp lệ</string>
+    <string name="auth_error_generic">Không thể xác thực tài khoản, vui lòng thử lại</string>
+
+    <!-- MH-08: Cài đặt & Đồng bộ (FR-08, SF-05, LG-05) -->
+    <string name="sync_screen_title">Cài đặt &amp; Đồng bộ</string>
+    <string name="sync_account_card_title">Tài khoản đang đăng nhập</string>
+    <string name="sync_account_unknown">Tài khoản UniLife</string>
+    <string name="sync_status_offline">Chế độ Offline</string>
+    <string name="sync_status_synced_at">Đã đồng bộ lúc %1$s</string>
+    <string name="sync_status_pending">Có %1$d thay đổi chưa đồng bộ</string>
+    <string name="sync_status_ready">Sẵn sàng đồng bộ</string>
+    <string name="sync_last_sync_label">Đồng bộ gần nhất:</string>
+    <string name="sync_last_sync_never">Chưa từng đồng bộ</string>
+    <string name="sync_pending_count_label">Dữ liệu chờ đồng bộ:</string>
+    <string name="sync_pending_count_value">%1$d bản ghi</string>
+    <string name="sync_auto_switch_title">Tự động đồng bộ</string>
+    <string name="sync_auto_switch_desc">Tự động đẩy thay đổi lên đám mây khi mở Trang chủ có kết nối mạng</string>
+    <string name="sync_btn_now">Đồng bộ ngay</string>
+    <string name="sync_btn_syncing">Đang đồng bộ...</string>
+    <string name="sync_btn_logout">Đăng xuất</string>
+    <string name="sync_privacy_notice">Dữ liệu của bạn được cô lập riêng theo tài khoản trên Cloud Firestore và không chia sẻ cho bên thứ ba. Bạn có thể đăng xuất để quay về chế độ Offline bất kỳ lúc nào.</string>
+    <string name="sync_success_summary">Đồng bộ thành công: đã đẩy %1$d và tải %2$d bản ghi</string>
+    <string name="sync_in_progress">Đang trong quá trình đồng bộ, vui lòng đợi...</string>
+    <string name="sync_error_not_logged_in">Vui lòng đăng nhập để sử dụng đồng bộ đám mây</string>
+    <string name="sync_error_no_network">Không có kết nối mạng, dữ liệu vẫn được lưu an toàn trên máy</string>
+    <string name="sync_error_failed">Đồng bộ thất bại, vui lòng thử lại sau</string>
+    <string name="sync_logout_warning_title">Cảnh báo dữ liệu chưa đồng bộ</string>
+    <string name="sync_logout_warning_message">Hiện còn %1$d thay đổi chưa được đồng bộ lên đám mây. Dữ liệu vẫn được giữ trên máy này nhưng chưa sao lưu lên tài khoản. Bạn có chắc chắn muốn đăng xuất?</string>
+    <string name="sync_logout_confirm_btn">Đăng xuất</string>
+    <string name="sync_logout_success">Đã đăng xuất, ứng dụng tiếp tục chạy ở chế độ Offline</string>
 
     <!-- Hành động dùng chung -->
     <string name="action_save">Lưu</string>

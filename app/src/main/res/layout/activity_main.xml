@@ -79,12 +79,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Nhãn chế độ Offline -->
+            <!-- Nhãn trạng thái Offline / Đồng bộ -->
             <TextView
+                android:id="@+id/tvHomeSyncBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:background="@drawable/bg_pill_rounded"
+                android:clickable="true"
+                android:focusable="true"
                 android:paddingStart="12dp"
                 android:paddingTop="5dp"
                 android:paddingEnd="12dp"

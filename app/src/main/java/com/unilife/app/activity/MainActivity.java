@@ -6,12 +6,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.card.MaterialCardView;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.unilife.app.R;
 import com.unilife.app.database.DeadlineDao;
 import com.unilife.app.database.NoteDao;
@@ -19,6 +20,7 @@ import com.unilife.app.database.ScheduleDao;
 import com.unilife.app.model.Deadline;
 import com.unilife.app.model.Note;
 import com.unilife.app.model.Schedule;
+import com.unilife.app.sync.FirebaseSyncManager;
 import com.unilife.app.utils.DateTimeUtils;
 import com.unilife.app.utils.NavHelper;
 import com.unilife.app.utils.UiUtils;
@@ -35,8 +37,10 @@ public class MainActivity extends AppCompatActivity {
     private ScheduleDao scheduleDao;
     private DeadlineDao deadlineDao;
     private NoteDao noteDao;
+    private FirebaseSyncManager syncManager;
 
     private TextView tvHomeDateSubtitle;
+    private TextView tvHomeSyncBadge;
     private TextView tvNextScheduleDayBadge;
     private LinearLayout llNextScheduleContent;
     private View viewNextScheduleColor;
@@ -58,6 +62,7 @@ public class MainActivity extends AppCompatActivity {
         scheduleDao = new ScheduleDao(this);
         deadlineDao = new DeadlineDao(this);
         noteDao = new NoteDao(this);
+        syncManager = new FirebaseSyncManager(this);
 
         bindViews();
         setupNavigationAndActions();
@@ -68,10 +73,16 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         NavHelper.setupBottomNav(this, NavHelper.TAB_HOME);
         refreshDashboard();
+        syncManager.syncInBackgroundIfEligible(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                refreshDashboard();
+            }
+        });
     }
 
     private void bindViews() {
         tvHomeDateSubtitle = findViewById(R.id.tvHomeDateSubtitle);
+        tvHomeSyncBadge = findViewById(R.id.tvHomeSyncBadge);
         tvNextScheduleDayBadge = findViewById(R.id.tvNextScheduleDayBadge);
         llNextScheduleContent = findViewById(R.id.llNextScheduleContent);
         viewNextScheduleColor = findViewById(R.id.viewNextScheduleColor);
@@ -89,8 +100,8 @@ public class MainActivity extends AppCompatActivity {
     private void setupNavigationAndActions() {
         NavHelper.setupBottomNav(this, NavHelper.TAB_HOME);
 
-        findViewById(R.id.btnHomeSync).setOnClickListener(v ->
-                Toast.makeText(this, R.string.home_sync_phase3_notice, Toast.LENGTH_SHORT).show());
+        findViewById(R.id.btnHomeSync).setOnClickListener(v -> openSyncOrAuthScreen());
+        tvHomeSyncBadge.setOnClickListener(v -> openSyncOrAuthScreen());
 
         findViewById(R.id.cardNextSchedule).setOnClickListener(v ->
                 NavHelper.navigateTo(this, ScheduleActivity.class));
@@ -115,9 +126,38 @@ public class MainActivity extends AppCompatActivity {
         String todayDisplay = DateTimeUtils.formatDisplayDate(DateTimeUtils.getTodayIsoDate());
         tvHomeDateSubtitle.setText(DateTimeUtils.getDayOfWeekLabel(todayDow) + " · " + todayDisplay);
 
+        refreshSyncBadge();
         renderNextSchedule(todayDow, nowHHmm);
         renderUpcomingDeadlines();
         renderPinnedNotes();
+    }
+
+    private void openSyncOrAuthScreen() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        Class<?> target = currentUser != null ? SyncActivity.class : AuthActivity.class;
+        startActivity(new Intent(this, target));
+    }
+
+    private void refreshSyncBadge() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) {
+            tvHomeSyncBadge.setText(R.string.home_offline_badge);
+            UiUtils.applyRoundedChipStyle(tvHomeSyncBadge, R.color.primary, R.color.primary_light);
+            return;
+        }
+        int pendingCount = syncManager.getPendingCount();
+        long lastSyncAt = syncManager.getSyncPrefs().getLastSyncAt(currentUser.getUid());
+        if (pendingCount > 0) {
+            tvHomeSyncBadge.setText(getString(R.string.home_sync_pending_badge, pendingCount));
+            UiUtils.applyRoundedChipStyle(tvHomeSyncBadge, R.color.status_warning, R.color.status_warning_bg);
+        } else if (lastSyncAt > 0L) {
+            tvHomeSyncBadge.setText(getString(R.string.home_sync_synced_badge,
+                    DateTimeUtils.formatTimestampHHmm(lastSyncAt)));
+            UiUtils.applyRoundedChipStyle(tvHomeSyncBadge, R.color.status_success, R.color.status_success_bg);
+        } else {
+            tvHomeSyncBadge.setText(R.string.home_sync_ready_badge);
+            UiUtils.applyRoundedChipStyle(tvHomeSyncBadge, R.color.primary, R.color.primary_light);
+        }
     }
 
     private void renderNextSchedule(int todayDow, String nowHHmm) {
