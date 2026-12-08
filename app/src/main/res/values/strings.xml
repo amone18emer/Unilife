@@ -146,7 +146,7 @@
     <!-- MH-05 & MH-06: Ghi chú Notion & Checklist (FR-05, FR-06) -->
     <string name="note_screen_title">Ghi chú học tập</string>
     <string name="note_add_btn">+ Tạo ghi chú</string>
-    <string name="note_search_hint">Tìm tiêu đề, nội dung hoặc môn học...</string>
+    <string name="note_search_hint">Tìm tiêu đề, nội dung, môn...</string>
     <string name="note_empty_title">Chưa có ghi chú nào</string>
     <string name="note_empty_hint">Bấm "+ Tạo ghi chú" để bắt đầu ghi chép theo phong cách Notion</string>
     <string name="note_template_dialog_title">Chọn mẫu ghi chú nhanh</string>
@@ -179,6 +179,10 @@
     <string name="note_delete_message">Bạn có chắc chắn muốn xóa ghi chú "%1$s" và toàn bộ checklist bên trong?</string>
     <string name="note_checklist_delete_title">Xác nhận xóa đầu việc</string>
     <string name="note_checklist_delete_message">Bạn có muốn xóa mục "%1$s" khỏi checklist?</string>
+    <string name="note_unsaved_title">Lưu thay đổi?</string>
+    <string name="note_unsaved_message">Ghi chú có thay đổi chưa được lưu. Bạn muốn lưu trước khi thoát không?</string>
+    <string name="note_unsaved_discard">Bỏ thay đổi</string>
+    <string name="note_unsaved_stay">Ở lại</string>
 
     <!-- Hành động dùng chung -->
     <string name="action_save">Lưu</string>

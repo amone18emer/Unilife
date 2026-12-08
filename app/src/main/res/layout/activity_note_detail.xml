@@ -217,6 +217,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/bg_day_unselected"
                     android:hint="@string/note_checklist_input_hint"
+                    android:imeOptions="actionDone"
                     android:inputType="textCapSentences"
                     android:maxLines="1"
                     android:padding="10dp"

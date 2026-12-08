@@ -209,6 +209,7 @@ public class ScheduleActivity extends AppCompatActivity implements ScheduleAdapt
             selectDayTab(dayOfWeek);
         }));
 
+        UiUtils.enableDialogResizeOnKeyboard(dialog);
         dialog.show();
     }
 

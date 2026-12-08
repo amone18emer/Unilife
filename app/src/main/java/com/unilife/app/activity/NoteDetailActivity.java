@@ -1,8 +1,9 @@
 package com.unilife.app.activity;
 
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
-import android.widget.ArrayAdapter;
+import android.view.inputmethod.EditorInfo;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -11,6 +12,8 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -62,6 +65,13 @@ public class NoteDetailActivity extends AppCompatActivity
     private Note currentNote;
     private boolean isEditMode = false;
 
+    private String initialTitle = "";
+    private String initialSubjectTag = "";
+    private String initialContent = "";
+    private String initialColorHex = Note.DEFAULT_COLOR_HEX;
+    private boolean initialPinned = false;
+    private boolean checklistChangedOnNewNote = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -94,11 +104,7 @@ public class NoteDetailActivity extends AppCompatActivity
         lvChecklists.setAdapter(checklistAdapter);
 
         // FR-07.1: Gợi ý môn học từ Lịch học
-        ArrayAdapter<String> subjectAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_dropdown_item_1line,
-                scheduleDao.getDistinctSubjectNames());
-        actvSubjectTag.setAdapter(subjectAdapter);
-        actvSubjectTag.setOnClickListener(v -> actvSubjectTag.showDropDown());
+        UiUtils.attachSubjectDropdown(actvSubjectTag, scheduleDao.getDistinctSubjectNames());
     }
 
     private void loadNoteOrCreateNew() {
@@ -124,14 +130,22 @@ public class NoteDetailActivity extends AppCompatActivity
     }
 
     private void setupListeners() {
-        findViewById(R.id.btnNoteBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnNoteBack).setOnClickListener(v -> handleBackNavigation());
         findViewById(R.id.btnNoteSave).setOnClickListener(v -> saveNote());
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleBackNavigation();
+            }
+        });
 
         btnPin.setOnClickListener(v -> {
             currentNote.setPinned(!currentNote.isPinned());
             updatePinButtonState();
             if (isEditMode && currentNote.getId() > 0) {
                 noteDao.update(currentNote);
+                initialPinned = currentNote.isPinned();
             }
             Toast.makeText(this,
                     currentNote.isPinned() ? R.string.note_pinned_toast : R.string.note_unpinned_toast,
@@ -157,6 +171,15 @@ public class NoteDetailActivity extends AppCompatActivity
         });
 
         findViewById(R.id.btnAddChecklistItem).setOnClickListener(v -> addChecklistItem());
+        edtChecklistInput.setOnEditorActionListener((v, actionId, event) -> {
+            boolean isEnter = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_DOWN;
+            if (actionId == EditorInfo.IME_ACTION_DONE || isEnter) {
+                addChecklistItem();
+                return true;
+            }
+            return false;
+        });
 
         LinearLayout llColorPicker = findViewById(R.id.llNoteColorPicker);
         UiUtils.buildColorPicker(this, llColorPicker, PASTEL_COLORS, currentNote.getColorHex(),
@@ -177,6 +200,49 @@ public class NoteDetailActivity extends AppCompatActivity
         updatePinButtonState();
         applyBackgroundColor();
         refreshChecklistUi();
+        captureInitialState();
+    }
+
+    private void captureInitialState() {
+        initialTitle = safeTrim(currentNote.getTitle());
+        initialSubjectTag = safeTrim(currentNote.getSubjectTag());
+        initialContent = currentNote.getContent() != null ? currentNote.getContent() : "";
+        initialColorHex = currentNote.getColorHex() != null ? currentNote.getColorHex() : Note.DEFAULT_COLOR_HEX;
+        initialPinned = currentNote.isPinned();
+        checklistChangedOnNewNote = false;
+    }
+
+    private String safeTrim(String text) {
+        return text != null ? text.trim() : "";
+    }
+
+    private boolean hasUnsavedChanges() {
+        String currentTitle = safeTrim(edtTitle.getText().toString());
+        String currentSubject = safeTrim(actvSubjectTag.getText().toString());
+        String currentContent = edtContent.getText().toString();
+        String currentColor = currentNote.getColorHex() != null
+                ? currentNote.getColorHex() : Note.DEFAULT_COLOR_HEX;
+
+        return !currentTitle.equals(initialTitle)
+                || !currentSubject.equals(initialSubjectTag)
+                || !currentContent.equals(initialContent)
+                || !currentColor.equalsIgnoreCase(initialColorHex)
+                || currentNote.isPinned() != initialPinned
+                || checklistChangedOnNewNote;
+    }
+
+    private void handleBackNavigation() {
+        if (!hasUnsavedChanges()) {
+            finish();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.note_unsaved_title)
+                .setMessage(R.string.note_unsaved_message)
+                .setPositiveButton(R.string.note_save_btn, (d, w) -> saveNote())
+                .setNegativeButton(R.string.note_unsaved_discard, (d, w) -> finish())
+                .setNeutralButton(R.string.note_unsaved_stay, null)
+                .show();
     }
 
     private void updatePinButtonState() {
@@ -209,6 +275,8 @@ public class NoteDetailActivity extends AppCompatActivity
         if (isEditMode && currentNote.getId() > 0) {
             long id = checklistDao.insert(item);
             item.setId(id);
+        } else {
+            checklistChangedOnNewNote = true;
         }
         checklistItems.add(item);
         edtChecklistInput.setText("");
@@ -273,6 +341,8 @@ public class NoteDetailActivity extends AppCompatActivity
         item.setChecked(isChecked);
         if (item.getId() > 0) {
             checklistDao.updateChecked(item.getId(), isChecked);
+        } else {
+            checklistChangedOnNewNote = true;
         }
         refreshChecklistUi();
     }
@@ -286,6 +356,8 @@ public class NoteDetailActivity extends AppCompatActivity
                 () -> {
                     if (item.getId() > 0) {
                         checklistDao.softDelete(item.getId());
+                    } else {
+                        checklistChangedOnNewNote = true;
                     }
                     checklistItems.remove(item);
                     refreshChecklistUi();

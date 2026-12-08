@@ -234,11 +234,7 @@ public class DeadlineActivity extends AppCompatActivity implements DeadlineAdapt
         EditText edtDescription = formView.findViewById(R.id.edtDeadlineDescription);
 
         // FR-07.1: Gợi ý danh sách môn học đã tồn tại trong bảng schedules
-        List<String> subjectSuggestions = scheduleDao.getDistinctSubjectNames();
-        ArrayAdapter<String> subjectAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_dropdown_item_1line, subjectSuggestions);
-        actvSubject.setAdapter(subjectAdapter);
-        actvSubject.setOnClickListener(v -> actvSubject.showDropDown());
+        UiUtils.attachSubjectDropdown(actvSubject, scheduleDao.getDistinctSubjectNames());
 
         String[] priorityLabels = {
                 getString(R.string.deadline_priority_high),
@@ -325,6 +321,7 @@ public class DeadlineActivity extends AppCompatActivity implements DeadlineAdapt
             Toast.makeText(this, R.string.deadline_saved_success, Toast.LENGTH_SHORT).show();
         }));
 
+        UiUtils.enableDialogResizeOnKeyboard(dialog);
         dialog.show();
     }
 

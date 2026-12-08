@@ -197,16 +197,13 @@ public class MainActivity extends AppCompatActivity {
     private void bindPriorityChip(TextView tvPriority, String priority) {
         if (Deadline.PRIORITY_HIGH.equals(priority)) {
             tvPriority.setText(R.string.deadline_priority_high);
-            tvPriority.setTextColor(ContextCompat.getColor(this, R.color.status_danger));
-            tvPriority.setBackgroundColor(ContextCompat.getColor(this, R.color.status_danger_bg));
+            UiUtils.applyRoundedChipStyle(tvPriority, R.color.status_danger, R.color.status_danger_bg);
         } else if (Deadline.PRIORITY_LOW.equals(priority)) {
             tvPriority.setText(R.string.deadline_priority_low);
-            tvPriority.setTextColor(ContextCompat.getColor(this, R.color.status_success));
-            tvPriority.setBackgroundColor(ContextCompat.getColor(this, R.color.status_success_bg));
+            UiUtils.applyRoundedChipStyle(tvPriority, R.color.status_success, R.color.status_success_bg);
         } else {
             tvPriority.setText(R.string.deadline_priority_medium);
-            tvPriority.setTextColor(ContextCompat.getColor(this, R.color.status_warning));
-            tvPriority.setBackgroundColor(ContextCompat.getColor(this, R.color.status_warning_bg));
+            UiUtils.applyRoundedChipStyle(tvPriority, R.color.status_warning, R.color.status_warning_bg);
         }
     }
 

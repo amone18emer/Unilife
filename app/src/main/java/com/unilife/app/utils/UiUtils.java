@@ -7,6 +7,10 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListAdapter;
@@ -17,6 +21,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
 import com.unilife.app.R;
+
+import java.util.List;
 
 /**
  * Các tiện ích giao diện dùng chung cho toàn bộ phân hệ Offline (NFR-06, NFR-13).
@@ -142,5 +148,49 @@ public final class UiUtils {
         gd.setColor(Color.parseColor(hex));
         gd.setStroke(isSelected ? 6 : 2, isSelected ? selectedBorder : Color.LTGRAY);
         view.setBackground(gd);
+    }
+
+    /**
+     * Tô màu chữ và nền bo tròn thống nhất cho các badge/chip trạng thái (Deadline, Ghi chú, Trang chủ).
+     */
+    public static void applyRoundedChipStyle(TextView textView, int textColorRes, int bgColorRes) {
+        Context context = textView.getContext();
+        float radiusPx = 12f * context.getResources().getDisplayMetrics().density;
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.RECTANGLE);
+        gd.setCornerRadius(radiusPx);
+        gd.setColor(ContextCompat.getColor(context, bgColorRes));
+        textView.setTextColor(ContextCompat.getColor(context, textColorRes));
+        textView.setBackground(gd);
+    }
+
+    /**
+     * Gắn danh sách gợi ý môn học cho {@link AutoCompleteTextView} và tự mở dropdown ngay khi chạm/focus.
+     */
+    public static void attachSubjectDropdown(AutoCompleteTextView field, List<String> suggestions) {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                field.getContext(), android.R.layout.simple_dropdown_item_1line, suggestions);
+        field.setAdapter(adapter);
+        field.setOnClickListener(v -> {
+            if (!suggestions.isEmpty()) {
+                field.showDropDown();
+            }
+        });
+        field.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus && !suggestions.isEmpty()) {
+                field.post(field::showDropDown);
+            }
+        });
+    }
+
+    /**
+     * Cho phép AlertDialog tự co chiều cao vùng cuộn khi bàn phím ảo bật lên, tránh che mất nút Lưu.
+     */
+    @SuppressWarnings("deprecation")
+    public static void enableDialogResizeOnKeyboard(AlertDialog dialog) {
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
     }
 }

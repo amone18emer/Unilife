@@ -139,16 +139,9 @@ public class GpaActivity extends AppCompatActivity implements GradeAdapter.OnGra
         EditText edtScore10 = formView.findViewById(R.id.edtGradeScore10);
         AutoCompleteTextView actvSemester = formView.findViewById(R.id.actvGradeSemester);
 
-        ArrayAdapter<String> subjectAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_dropdown_item_1line,
-                scheduleDao.getDistinctSubjectNames());
-        actvSubject.setAdapter(subjectAdapter);
-        actvSubject.setOnClickListener(v -> actvSubject.showDropDown());
+        UiUtils.attachSubjectDropdown(actvSubject, scheduleDao.getDistinctSubjectNames());
 
-        ArrayAdapter<String> semesterHintAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_dropdown_item_1line,
-                gradeDao.getDistinctSemesters());
-        actvSemester.setAdapter(semesterHintAdapter);
+        UiUtils.attachSubjectDropdown(actvSemester, gradeDao.getDistinctSemesters());
 
         if (isEdit) {
             actvSubject.setText(existing.getSubjectName());
@@ -225,6 +218,7 @@ public class GpaActivity extends AppCompatActivity implements GradeAdapter.OnGra
             Toast.makeText(this, R.string.gpa_saved_success, Toast.LENGTH_SHORT).show();
         }));
 
+        UiUtils.enableDialogResizeOnKeyboard(dialog);
         dialog.show();
     }
 

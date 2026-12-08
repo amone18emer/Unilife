@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat;
 import com.unilife.app.R;
 import com.unilife.app.model.Deadline;
 import com.unilife.app.utils.DateTimeUtils;
+import com.unilife.app.utils.UiUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -135,32 +136,26 @@ public class DeadlineAdapter extends BaseAdapter {
     private void bindPriority(TextView tv, String priority) {
         if (Deadline.PRIORITY_HIGH.equals(priority)) {
             tv.setText(R.string.deadline_priority_high);
-            tv.setTextColor(ContextCompat.getColor(context, R.color.status_danger));
-            tv.setBackgroundColor(ContextCompat.getColor(context, R.color.status_danger_bg));
+            UiUtils.applyRoundedChipStyle(tv, R.color.status_danger, R.color.status_danger_bg);
         } else if (Deadline.PRIORITY_LOW.equals(priority)) {
             tv.setText(R.string.deadline_priority_low);
-            tv.setTextColor(ContextCompat.getColor(context, R.color.status_success));
-            tv.setBackgroundColor(ContextCompat.getColor(context, R.color.status_success_bg));
+            UiUtils.applyRoundedChipStyle(tv, R.color.status_success, R.color.status_success_bg);
         } else {
             tv.setText(R.string.deadline_priority_medium);
-            tv.setTextColor(ContextCompat.getColor(context, R.color.status_warning));
-            tv.setBackgroundColor(ContextCompat.getColor(context, R.color.status_warning_bg));
+            UiUtils.applyRoundedChipStyle(tv, R.color.status_warning, R.color.status_warning_bg);
         }
     }
 
     private void bindStatus(TextView tv, String status) {
         if (Deadline.STATUS_DONE.equals(status)) {
             tv.setText(R.string.deadline_status_done);
-            tv.setTextColor(ContextCompat.getColor(context, R.color.status_success));
-            tv.setBackgroundColor(ContextCompat.getColor(context, R.color.status_success_bg));
+            UiUtils.applyRoundedChipStyle(tv, R.color.status_success, R.color.status_success_bg);
         } else if (Deadline.STATUS_DOING.equals(status)) {
             tv.setText(R.string.deadline_status_doing);
-            tv.setTextColor(ContextCompat.getColor(context, R.color.primary));
-            tv.setBackgroundColor(ContextCompat.getColor(context, R.color.primary_light));
+            UiUtils.applyRoundedChipStyle(tv, R.color.primary, R.color.primary_light);
         } else {
             tv.setText(R.string.deadline_status_todo);
-            tv.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
-            tv.setBackgroundColor(ContextCompat.getColor(context, R.color.background_light));
+            UiUtils.applyRoundedChipStyle(tv, R.color.text_secondary, R.color.background_light);
         }
     }
 
