@@ -1,0 +1,336 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (UniLife v1.0 - SRS Section 4.1 & Java Models)
+// ===============================================================
+//
+// Hierarchy:
+//   users/{userId}/schedules/{syncId}
+//   users/{userId}/deadlines/{syncId}
+//   users/{userId}/grades/{syncId}
+//   users/{userId}/notes/{syncId}
+//   users/{userId}/note_checklists/{syncId}
+//
+// Note on Parent Document & Serialization:
+//   - The parent document users/{userId} is a logical namespace container only
+//     (no user profile document is defined in the SRS; email/auth live in Firebase Auth).
+//     Direct reads/writes to users/{userId} are denied by default.
+//   - Field names follow the camelCase Java POJO properties in
+//     com.unilife.app.model (BaseSyncModel, Schedule, Deadline, Grade, Note, NoteChecklist)
+//     serialized cleanly (e.g. via Map<String, Object> or @Exclude on boolean helpers).
+//   - Optional SQLite local fields (`id`, `syncStatus`) are permitted if included
+//     by POJO serialization, with strict type and range validation.
+//
+// Common Sync Fields (BaseSyncModel - present on all 5 collections):
+//   - syncId: string (required, immutable, must match {syncId} doc ID, ^[a-zA-Z0-9_-]{1,64}$)
+//   - updatedAt: int (required, > 0, UTC epoch milliseconds for Last-Write-Wins BR-08)
+//   - isDeleted: int (required, 0 or 1, soft-delete flag BR-07)
+//   - syncStatus: string (optional, 'PENDING' or 'SYNCED')
+//   - id: int (optional, >= 0, local SQLite PK if serialized)
+//
+// Collection: users/{userId}/schedules/{syncId}
+// Document ID: {syncId} (UUID)
+// Fields:
+//   - [common sync fields]
+//   - subjectName: string (required, 1..200 chars)
+//   - dayOfWeek: int (required, 2..8 where 2=Mon .. 8=Sun per BR-05)
+//   - startTime: string (required, HH:mm 24-hour format)
+//   - endTime: string (required, HH:mm 24-hour format, endTime > startTime per BR-05)
+//   - room: string or null (optional, 0..100 chars)
+//   - lecturer: string or null (optional, 0..100 chars)
+//   - colorHex: string or null (optional, #RRGGBB or #AARRGGBB, default '#5B4BDB')
+//
+// Collection: users/{userId}/deadlines/{syncId}
+// Document ID: {syncId} (UUID)
+// Fields:
+//   - [common sync fields]
+//   - title: string (required, 1..200 chars)
+//   - subjectName: string or null (optional, 0..200 chars)
+//   - dueDate: string (required, ISO yyyy-MM-dd format per DB-03)
+//   - priority: string (required, 'HIGH' | 'MEDIUM' | 'LOW')
+//   - status: string (required, 'TODO' | 'DOING' | 'DONE')
+//   - description: string or null (optional, 0..2000 chars)
+//
+// Collection: users/{userId}/grades/{syncId}
+// Document ID: {syncId} (UUID)
+// Fields:
+//   - [common sync fields]
+//   - subjectName: string (required, 1..200 chars)
+//   - credits: int (required, 1..100)
+//   - score10: number (required, 0.0..10.0)
+//   - semester: string (required, 1..100 chars, default 'HK1')
+//
+// Collection: users/{userId}/notes/{syncId}
+// Document ID: {syncId} (UUID)
+// Fields:
+//   - [common sync fields]
+//   - title: string (required, 1..300 chars)
+//   - content: string or null (optional, 0..20000 chars)
+//   - subjectTag: string or null (optional, 0..100 chars)
+//   - colorHex: string or null (optional, #RRGGBB or #AARRGGBB, default '#FFFFFF')
+//   - isPinned: int (required, 0 or 1)
+//   - templateType: string or null (optional, 'BLANK' | 'LECTURE' | 'EXAM_REVIEW' | 'GROUP_MEETING')
+//
+// Collection: users/{userId}/note_checklists/{syncId}
+// Document ID: {syncId} (UUID)
+// Fields:
+//   - [common sync fields]
+//   - noteSyncId: string (required, immutable, ^[a-zA-Z0-9_-]{1,64}$, references notes/{syncId})
+//   - itemText: string (required, 1..500 chars)
+//   - isChecked: int (required, 0 or 1)
+//   - sortOrder: int (required, 0..10000)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource path (NFR-08 strict user isolation)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create (if a uid field were used)
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update (if a uid field were used)
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate required string length
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validate optional or nullable string length (Java POJO/Map null compatibility)
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    // Validate optional or nullable hex color (#RRGGBB or #AARRGGBB)
+    function isValidOptionalColorHex(field) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].matches("^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"));
+    }
+
+    // Validate syncId identifier format (UUID or safe alphanumeric/dash/underscore ID)
+    function isValidSyncIdFormat(val) {
+      return val is string && val.matches("^[a-zA-Z0-9_-]{1,64}$");
+    }
+
+    // Validate 24-hour HH:mm format
+    function isValidTimeHHmm(val) {
+      return val is string && val.matches("^([01]\\d|2[0-3]):[0-5]\\d$");
+    }
+
+    // Validate ISO yyyy-MM-dd format
+    function isValidIsoDate(val) {
+      return val is string &&
+        val.matches("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$");
+    }
+
+    // Validate common BaseSyncModel fields shared across all 5 collections
+    function isValidSyncBase(docSyncId) {
+      let data = request.resource.data;
+      return hasRequiredFields(['syncId', 'updatedAt', 'isDeleted']) &&
+        isValidSyncIdFormat(data.syncId) &&
+        data.syncId == docSyncId &&
+        data.updatedAt is int &&
+        data.updatedAt > 0 &&
+        data.isDeleted is int &&
+        data.isDeleted in [0, 1] &&
+        (!('syncStatus' in data) ||
+          (data.syncStatus is string && data.syncStatus in ['PENDING', 'SYNCED'])) &&
+        (!('id' in data) || (data.id is int && data.id >= 0));
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidSchedule(docSyncId) {
+      let data = request.resource.data;
+      return isValidSyncBase(docSyncId) &&
+        hasRequiredFields(['subjectName', 'dayOfWeek', 'startTime', 'endTime']) &&
+        hasOnlyAllowedFields([
+          'id', 'syncId', 'updatedAt', 'isDeleted', 'syncStatus',
+          'subjectName', 'dayOfWeek', 'startTime', 'endTime',
+          'room', 'lecturer', 'colorHex'
+        ]) &&
+        validStringLength('subjectName', 1, 200) &&
+        data.dayOfWeek is int &&
+        data.dayOfWeek >= 2 &&
+        data.dayOfWeek <= 8 &&
+        isValidTimeHHmm(data.startTime) &&
+        isValidTimeHHmm(data.endTime) &&
+        data.endTime > data.startTime &&
+        isValidOptionalString('room', 0, 100) &&
+        isValidOptionalString('lecturer', 0, 100) &&
+        isValidOptionalColorHex('colorHex');
+    }
+
+    function isValidDeadline(docSyncId) {
+      let data = request.resource.data;
+      return isValidSyncBase(docSyncId) &&
+        hasRequiredFields(['title', 'dueDate', 'priority', 'status']) &&
+        hasOnlyAllowedFields([
+          'id', 'syncId', 'updatedAt', 'isDeleted', 'syncStatus',
+          'title', 'subjectName', 'dueDate', 'priority', 'status', 'description'
+        ]) &&
+        validStringLength('title', 1, 200) &&
+        isValidOptionalString('subjectName', 0, 200) &&
+        isValidIsoDate(data.dueDate) &&
+        data.priority is string &&
+        data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+        data.status is string &&
+        data.status in ['TODO', 'DOING', 'DONE'] &&
+        isValidOptionalString('description', 0, 2000);
+    }
+
+    function isValidGrade(docSyncId) {
+      let data = request.resource.data;
+      return isValidSyncBase(docSyncId) &&
+        hasRequiredFields(['subjectName', 'credits', 'score10', 'semester']) &&
+        hasOnlyAllowedFields([
+          'id', 'syncId', 'updatedAt', 'isDeleted', 'syncStatus',
+          'subjectName', 'credits', 'score10', 'semester'
+        ]) &&
+        validStringLength('subjectName', 1, 200) &&
+        data.credits is int &&
+        data.credits >= 1 &&
+        data.credits <= 100 &&
+        data.score10 is number &&
+        data.score10 >= 0.0 &&
+        data.score10 <= 10.0 &&
+        validStringLength('semester', 1, 100);
+    }
+
+    function isValidNote(docSyncId) {
+      let data = request.resource.data;
+      return isValidSyncBase(docSyncId) &&
+        hasRequiredFields(['title', 'isPinned']) &&
+        hasOnlyAllowedFields([
+          'id', 'syncId', 'updatedAt', 'isDeleted', 'syncStatus',
+          'title', 'content', 'subjectTag', 'colorHex', 'isPinned', 'templateType'
+        ]) &&
+        validStringLength('title', 1, 300) &&
+        isValidOptionalString('content', 0, 20000) &&
+        isValidOptionalString('subjectTag', 0, 100) &&
+        isValidOptionalColorHex('colorHex') &&
+        data.isPinned is int &&
+        data.isPinned in [0, 1] &&
+        (!('templateType' in data) ||
+          data.templateType == null ||
+          (data.templateType is string &&
+           data.templateType in ['BLANK', 'LECTURE', 'EXAM_REVIEW', 'GROUP_MEETING']));
+    }
+
+    function isValidNoteChecklist(docSyncId) {
+      let data = request.resource.data;
+      return isValidSyncBase(docSyncId) &&
+        hasRequiredFields(['noteSyncId', 'itemText', 'isChecked', 'sortOrder']) &&
+        hasOnlyAllowedFields([
+          'id', 'syncId', 'updatedAt', 'isDeleted', 'syncStatus',
+          'noteSyncId', 'itemText', 'isChecked', 'sortOrder'
+        ]) &&
+        isValidSyncIdFormat(data.noteSyncId) &&
+        validStringLength('itemText', 1, 500) &&
+        data.isChecked is int &&
+        data.isChecked in [0, 1] &&
+        data.sortOrder is int &&
+        data.sortOrder >= 0 &&
+        data.sortOrder <= 10000;
+    }
+
+    // ===============================================================
+    // Collection Rules (Strict User Isolation per NFR-08)
+    // ===============================================================
+
+    match /users/{userId}/schedules/{syncId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidSchedule(syncId);
+      allow update: if isOwner(userId) &&
+        areImmutableFieldsUnchanged(['syncId']) &&
+        isValidSchedule(syncId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/deadlines/{syncId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidDeadline(syncId);
+      allow update: if isOwner(userId) &&
+        areImmutableFieldsUnchanged(['syncId']) &&
+        isValidDeadline(syncId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/grades/{syncId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidGrade(syncId);
+      allow update: if isOwner(userId) &&
+        areImmutableFieldsUnchanged(['syncId']) &&
+        isValidGrade(syncId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/notes/{syncId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidNote(syncId);
+      allow update: if isOwner(userId) &&
+        areImmutableFieldsUnchanged(['syncId']) &&
+        isValidNote(syncId);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/note_checklists/{syncId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidNoteChecklist(syncId);
+      allow update: if isOwner(userId) &&
+        areImmutableFieldsUnchanged(['syncId', 'noteSyncId']) &&
+        isValidNoteChecklist(syncId);
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
