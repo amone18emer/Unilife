@@ -2,6 +2,7 @@ package com.unilife.app.utils;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.os.Build;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -13,8 +14,10 @@ import com.unilife.app.activity.NoteActivity;
 import com.unilife.app.activity.ScheduleActivity;
 
 /**
- * Điều hướng thống nhất giữa các màn hình chính bằng {@link Intent#FLAG_ACTIVITY_REORDER_TO_FRONT}
- * để tránh chồng chất Activity trong Back Stack (mục 3.2.1 & Bảng FMEA SRS UniLife v1.0).
+ * Điều hướng thống nhất giữa 4 tab chính bằng {@link Intent#FLAG_ACTIVITY_REORDER_TO_FRONT}
+ * kết hợp giữ {@link MainActivity} làm gốc duy nhất của Back Stack (mục 3.2.1 & Bảng FMEA SRS UniLife v1.0):
+ * chuyển tab mượt bằng hiệu ứng mờ dần, bấm Quay lại từ bất kỳ tab nào sẽ về thẳng Trang chủ,
+ * và bấm Quay lại tại Trang chủ sẽ thoát ứng dụng.
  */
 public final class NavHelper {
 
@@ -27,7 +30,7 @@ public final class NavHelper {
     }
 
     /**
-     * Chuyển sang màn hình đích nếu khác màn hình hiện tại, giữ nguyên ngăn xếp Activity gọn nhẹ.
+     * Chuyển sang màn hình đích với hiệu ứng chuyển mượt và giữ Back Stack tối đa 2 màn hình ({@code [MainActivity, Tab]}).
      */
     public static void navigateTo(Activity currentActivity, Class<? extends Activity> targetClass) {
         if (currentActivity == null || targetClass == null) {
@@ -36,10 +39,28 @@ public final class NavHelper {
         if (currentActivity.getClass().equals(targetClass)) {
             return;
         }
+        if (MainActivity.class.equals(targetClass) && !currentActivity.isTaskRoot()) {
+            currentActivity.finish();
+            applyTabFadeTransition(currentActivity, true);
+            return;
+        }
         Intent intent = new Intent(currentActivity, targetClass);
         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         currentActivity.startActivity(intent);
-        currentActivity.overridePendingTransition(0, 0);
+        if (!(currentActivity instanceof MainActivity)) {
+            currentActivity.finish();
+        }
+        applyTabFadeTransition(currentActivity, false);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void applyTabFadeTransition(Activity activity, boolean isClose) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            int type = isClose ? Activity.OVERRIDE_TRANSITION_CLOSE : Activity.OVERRIDE_TRANSITION_OPEN;
+            activity.overrideActivityTransition(type, R.anim.nav_fade_in, R.anim.nav_fade_out);
+        } else {
+            activity.overridePendingTransition(R.anim.nav_fade_in, R.anim.nav_fade_out);
+        }
     }
 
     /**

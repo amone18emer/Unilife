@@ -2,6 +2,7 @@ package com.unilife.app;
 
 import android.content.Context;
 
+import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.espresso.Espresso;
@@ -73,15 +74,19 @@ public class UniLifeNavSyncAndOfflineTest {
             onView(withId(R.id.cardNextSchedule)).check(matches(isDisplayed()));
 
             onView(withId(R.id.navTabSchedule)).perform(click());
+            onView(withId(R.id.btnAddSchedule)).check(matches(isDisplayed()));
             onView(withId(R.id.navTabDeadline)).perform(click());
+            onView(withId(R.id.btnAddDeadline)).check(matches(isDisplayed()));
             onView(withId(R.id.navTabNote)).perform(click());
+            onView(withId(R.id.btnAddNote)).check(matches(isDisplayed()));
 
-            // Nếu dùng FLAG_ACTIVITY_REORDER_TO_FRONT đúng chuẩn, nhấn Back chỉ đi qua đúng các Activity duy nhất
-            // mà không lặp lại vô tận (4 màn hình: Note -> Deadline -> Schedule -> Main)
-            Espresso.pressBack();
-            Espresso.pressBack();
+            // Bấm Back 1 lần từ bất kỳ tab con nào sẽ quay về thẳng Trang chủ (không đi ngược từng tab)
             Espresso.pressBack();
             onView(withId(R.id.cardNextSchedule)).check(matches(isDisplayed()));
+
+            // Bấm Back thêm 1 lần nữa tại Trang chủ sẽ thoát ứng dụng (MainActivity -> DESTROYED)
+            Espresso.pressBackUnconditionally();
+            assertEquals(Lifecycle.State.DESTROYED, scenario.getState());
         }
     }
 

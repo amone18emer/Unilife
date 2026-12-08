@@ -15,6 +15,7 @@
         <activity
             android:name=".activity.MainActivity"
             android:exported="true"
+            android:theme="@style/Theme.UniLife.Tab"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -25,11 +26,13 @@
         <activity
             android:name=".activity.ScheduleActivity"
             android:exported="false"
+            android:theme="@style/Theme.UniLife.Tab"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".activity.DeadlineActivity"
             android:exported="false"
+            android:theme="@style/Theme.UniLife.Tab"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
@@ -40,6 +43,7 @@
         <activity
             android:name=".activity.NoteActivity"
             android:exported="false"
+            android:theme="@style/Theme.UniLife.Tab"
             android:windowSoftInputMode="adjustResize" />
 
         <activity

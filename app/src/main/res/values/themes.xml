@@ -9,4 +9,16 @@
         <item name="android:statusBarColor">@color/primary_dark</item>
         <item name="android:windowBackground">@color/background_light</item>
     </style>
+
+    <!-- Theme riêng cho 4 tab Bottom Nav để chuyển mục mượt, không pop-up khi quay lại -->
+    <style name="Theme.UniLife.Tab" parent="Theme.UniLife">
+        <item name="android:windowAnimationStyle">@style/UniLifeTabWindowAnimation</item>
+    </style>
+
+    <style name="UniLifeTabWindowAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/nav_fade_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/nav_fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/nav_fade_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/nav_fade_out</item>
+    </style>
 </resources>
