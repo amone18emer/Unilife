@@ -38,7 +38,8 @@ Mọi tệp Java phải đặt đúng package theo NFR-12:
 ## 6. Quy trình Commit, Push & Quản lý GitHub Issues (Nhóm 6 thành viên)
 Mỗi khi hoàn thiện một tính năng, màn hình hoặc giao diện mới và đã biên dịch/kiểm thử xanh (`assembleDebug` + `testDebugUnitTest`):
 1. **Commit & Push:** Đẩy mã nguồn lên GitHub với thông điệp chuẩn (`feat:`, `fix:`, `chore:`, `docs:`).
-2. **Tạo / Cập nhật GitHub Issue (`gh issue`):**
+2. **Tạo / Cập nhật GitHub Issue chia nhỏ theo từng đầu việc chức năng (`gh issue`):**
+   - **KHÔNG** gộp nhiều chức năng hoặc nhiều màn hình vào 1 Issue lớn; luôn tách nhỏ thành từng Issue theo chức năng cụ thể (ví dụ: Giao diện XML, Logic/Adapter, Đồng bộ Push, Đồng bộ Pull, Kiểm thử Gherkin/Offline) để các thành viên nhận việc song song.
    - Mỗi Issue bắt buộc ghi rõ: Mã yêu cầu SRS (`FR`, `MH`, `BR`, `NFR`), danh sách tệp liên quan, checklist đầu việc chi tiết và tiêu chí nghiệm thu.
    - Đánh nhãn phân công tương ứng theo bảng 6 thành viên bên dưới (trưởng nhóm có thể gán `Assignees` trực tiếp trên GitHub sau):
 
