@@ -34,3 +34,20 @@ Mọi tệp Java phải đặt đúng package theo NFR-12:
 ## 5. Quy ước làm việc nhóm
 - Không chỉnh sửa chồng chéo các tệp thuộc phân hệ của thành viên khác ngoài phạm vi nhiệm vụ được giao.
 - Trước khi commit/PR, đảm bảo không có lỗi cú pháp Java/XML và không có tham chiếu tài nguyên bị thiếu (`@string`, `@color`, `@style`, `@drawable`).
+
+## 6. Quy trình Commit, Push & Quản lý GitHub Issues (Nhóm 6 thành viên)
+Mỗi khi hoàn thiện một tính năng, màn hình hoặc giao diện mới và đã biên dịch/kiểm thử xanh (`assembleDebug` + `testDebugUnitTest`):
+1. **Commit & Push:** Đẩy mã nguồn lên GitHub với thông điệp chuẩn (`feat:`, `fix:`, `chore:`, `docs:`).
+2. **Tạo / Cập nhật GitHub Issue (`gh issue`):**
+   - Mỗi Issue bắt buộc ghi rõ: Mã yêu cầu SRS (`FR`, `MH`, `BR`, `NFR`), danh sách tệp liên quan, checklist đầu việc chi tiết và tiêu chí nghiệm thu.
+   - Đánh nhãn phân công tương ứng theo bảng 6 thành viên bên dưới (trưởng nhóm có thể gán `Assignees` trực tiếp trên GitHub sau):
+
+| Thành viên | Vai trò chính | Phân hệ phụ trách |
+| :--- | :--- | :--- |
+| **Thành viên 1** | Nhóm trưởng / Core Architect | `UniLifeDbHelper`, 5 `Model`, 5 `DAO`, `NavHelper`, rà soát PR |
+| **Thành viên 2** | UI/UX & Trang chủ | `layout_bottom_nav.xml`, `MH-01` (`MainActivity`), giao diện chung |
+| **Thành viên 3** | Lịch học & Liên kết môn | `MH-02` (`ScheduleActivity`, `ScheduleAdapter`), `FR-07` tổng quan môn |
+| **Thành viên 4** | Quản lý Deadline | `MH-03` (`DeadlineActivity`, `DeadlineAdapter`), lọc & trạng thái |
+| **Thành viên 5** | Tính điểm GPA & Kiểm thử | `MH-04` (`GpaActivity`, `GradeAdapter`), `GpaUtils`, Unit Test biên điểm |
+| **Thành viên 6** | Ghi chú Notion & Đồng bộ | `MH-05`/`MH-06` (`NoteActivity`, `NoteDetailActivity`, Checklist) & `FR-08` (`MH-07`/`MH-08`) |
+
