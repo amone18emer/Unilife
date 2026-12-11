@@ -242,18 +242,18 @@
     <string name="theme_picker_title">Chọn giao diện UniLife</string>
     <string name="theme_current_prefix">Giao diện: %1$s</string>
     <string name="theme_switch_btn">Đổi</string>
-    <string name="theme_notion_light">📄 Notion Sáng (Mặc định)</string>
-    <string name="theme_desc_notion_light">Nền giấy ấm tối giản, phẳng &amp; tinh tế</string>
-    <string name="theme_notion_dark">🌙 Notion Tối (Dark Mode)</string>
-    <string name="theme_desc_notion_dark">Nền than dịu mắt ban đêm kiểu Notion Dark</string>
-    <string name="theme_weather_sunny">☀️ Thời tiết · Ngày Nắng</string>
-    <string name="theme_desc_weather_sunny">Tông kem nắng ấm áp, năng lượng tích cực</string>
-    <string name="theme_weather_rainy">🌧️ Thời tiết · Ngày Mưa</string>
-    <string name="theme_desc_weather_rainy">Tông xanh lam dịu nhẹ, tập trung sâu</string>
-    <string name="theme_style_it">💻 Phong cách IT · Terminal</string>
-    <string name="theme_desc_style_it">Giao diện tối kiểu IDE &amp; Terminal lập trình viên</string>
-    <string name="theme_style_game">🎮 Phong cách Game · Cyber Neon</string>
-    <string name="theme_desc_style_game">Nền tím đêm nổi bật viền &amp; sắc hồng Neon</string>
+    <string name="theme_notion_light">📄 Giấy Sáng</string>
+    <string name="theme_desc_notion_light">Nền sáng tối giản, dịu mắt mặc định</string>
+    <string name="theme_notion_dark">🌙 Đêm Tối</string>
+    <string name="theme_desc_notion_dark">Chế độ tối ban đêm, bảo vệ mắt</string>
+    <string name="theme_weather_sunny">☀️ Ngày Nắng</string>
+    <string name="theme_desc_weather_sunny">Tông kem nắng ấm áp, năng lượng</string>
+    <string name="theme_weather_rainy">🌧️ Ngày Mưa</string>
+    <string name="theme_desc_weather_rainy">Tông xanh lam mát dịu, tập trung</string>
+    <string name="theme_style_it">💻 Chế độ IT</string>
+    <string name="theme_desc_style_it">Giao diện tối kiểu Terminal lập trình</string>
+    <string name="theme_style_game">🎮 Chế độ Game</string>
+    <string name="theme_desc_style_game">Nền tím đêm nổi bật sắc Neon</string>
 
     <!-- Hành động dùng chung -->
     <string name="action_save">Lưu</string>
