@@ -23,6 +23,7 @@ import com.unilife.app.model.Schedule;
 import com.unilife.app.sync.FirebaseSyncManager;
 import com.unilife.app.utils.DateTimeUtils;
 import com.unilife.app.utils.NavHelper;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 import java.util.List;
@@ -41,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
 
     private TextView tvHomeDateSubtitle;
     private TextView tvHomeSyncBadge;
+    private TextView tvHomeThemeBadge;
     private TextView tvNextScheduleDayBadge;
     private LinearLayout llNextScheduleContent;
     private View viewNextScheduleColor;
@@ -53,9 +55,11 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvUpcomingDeadlinesEmpty;
     private LinearLayout llPinnedNotes;
     private TextView tvPinnedNotesEmpty;
+    private String appliedThemeKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        appliedThemeKey = ThemeManager.applyTheme(this, true);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -71,6 +75,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (ThemeManager.syncThemeIfChanged(this, appliedThemeKey)) {
+            return;
+        }
         NavHelper.setupBottomNav(this, NavHelper.TAB_HOME);
         refreshDashboard();
         syncManager.syncInBackgroundIfEligible(() -> {
@@ -83,6 +90,7 @@ public class MainActivity extends AppCompatActivity {
     private void bindViews() {
         tvHomeDateSubtitle = findViewById(R.id.tvHomeDateSubtitle);
         tvHomeSyncBadge = findViewById(R.id.tvHomeSyncBadge);
+        tvHomeThemeBadge = findViewById(R.id.tvHomeThemeBadge);
         tvNextScheduleDayBadge = findViewById(R.id.tvNextScheduleDayBadge);
         llNextScheduleContent = findViewById(R.id.llNextScheduleContent);
         viewNextScheduleColor = findViewById(R.id.viewNextScheduleColor);
@@ -100,6 +108,8 @@ public class MainActivity extends AppCompatActivity {
     private void setupNavigationAndActions() {
         NavHelper.setupBottomNav(this, NavHelper.TAB_HOME);
 
+        findViewById(R.id.btnHomeTheme).setOnClickListener(v -> ThemeManager.showThemePickerDialog(this));
+        tvHomeThemeBadge.setOnClickListener(v -> ThemeManager.showThemePickerDialog(this));
         findViewById(R.id.btnHomeSync).setOnClickListener(v -> openSyncOrAuthScreen());
         tvHomeSyncBadge.setOnClickListener(v -> openSyncOrAuthScreen());
 
@@ -126,6 +136,7 @@ public class MainActivity extends AppCompatActivity {
         String todayDisplay = DateTimeUtils.formatDisplayDate(DateTimeUtils.getTodayIsoDate());
         tvHomeDateSubtitle.setText(DateTimeUtils.getDayOfWeekLabel(todayDow) + " · " + todayDisplay);
 
+        tvHomeThemeBadge.setText(ThemeManager.getCurrentThemeTitleRes(this));
         refreshSyncBadge();
         renderNextSchedule(todayDow, nowHHmm);
         renderUpcomingDeadlines();
@@ -142,21 +153,21 @@ public class MainActivity extends AppCompatActivity {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
             tvHomeSyncBadge.setText(R.string.home_offline_badge);
-            UiUtils.applyRoundedChipStyle(tvHomeSyncBadge, R.color.primary, R.color.primary_light);
+            UiUtils.applyThemedChipStyle(tvHomeSyncBadge, R.attr.unilifePrimary, R.attr.unilifePrimaryLight);
             return;
         }
         int pendingCount = syncManager.getPendingCount();
         long lastSyncAt = syncManager.getSyncPrefs().getLastSyncAt(currentUser.getUid());
         if (pendingCount > 0) {
             tvHomeSyncBadge.setText(getString(R.string.home_sync_pending_badge, pendingCount));
-            UiUtils.applyRoundedChipStyle(tvHomeSyncBadge, R.color.status_warning, R.color.status_warning_bg);
+            UiUtils.applyThemedChipStyle(tvHomeSyncBadge, R.attr.unilifeStatusWarning, R.attr.unilifeStatusWarningBg);
         } else if (lastSyncAt > 0L) {
             tvHomeSyncBadge.setText(getString(R.string.home_sync_synced_badge,
                     DateTimeUtils.formatTimestampHHmm(lastSyncAt)));
-            UiUtils.applyRoundedChipStyle(tvHomeSyncBadge, R.color.status_success, R.color.status_success_bg);
+            UiUtils.applyThemedChipStyle(tvHomeSyncBadge, R.attr.unilifeStatusSuccess, R.attr.unilifeStatusSuccessBg);
         } else {
             tvHomeSyncBadge.setText(R.string.home_sync_ready_badge);
-            UiUtils.applyRoundedChipStyle(tvHomeSyncBadge, R.color.primary, R.color.primary_light);
+            UiUtils.applyThemedChipStyle(tvHomeSyncBadge, R.attr.unilifePrimary, R.attr.unilifePrimaryLight);
         }
     }
 
@@ -181,7 +192,7 @@ public class MainActivity extends AppCompatActivity {
                 : DateTimeUtils.getDayOfWeekLabel(next.getDayOfWeek()));
 
         int accentColor = UiUtils.parseColorSafe(next.getColorHex(),
-                ContextCompat.getColor(this, R.color.primary));
+                ThemeManager.resolveColor(this, R.attr.unilifePrimary));
         viewNextScheduleColor.setBackgroundColor(accentColor);
         tvNextScheduleSubject.setText(next.getSubjectName());
         tvNextScheduleTime.setText(getString(R.string.schedule_time_range,
@@ -225,7 +236,7 @@ public class MainActivity extends AppCompatActivity {
             tvMeta.setText(meta.toString());
 
             if (DateTimeUtils.isOverdueOrDueToday(d.getDueDate(), todayIso)) {
-                tvMeta.setTextColor(ContextCompat.getColor(this, R.color.status_danger));
+                tvMeta.setTextColor(ThemeManager.resolveColor(this, R.attr.unilifeStatusDanger));
             }
 
             bindPriorityChip(tvPriority, d.getPriority());
@@ -237,13 +248,13 @@ public class MainActivity extends AppCompatActivity {
     private void bindPriorityChip(TextView tvPriority, String priority) {
         if (Deadline.PRIORITY_HIGH.equals(priority)) {
             tvPriority.setText(R.string.deadline_priority_high);
-            UiUtils.applyRoundedChipStyle(tvPriority, R.color.status_danger, R.color.status_danger_bg);
+            UiUtils.applyThemedChipStyle(tvPriority, R.attr.unilifeStatusDanger, R.attr.unilifeStatusDangerBg);
         } else if (Deadline.PRIORITY_LOW.equals(priority)) {
             tvPriority.setText(R.string.deadline_priority_low);
-            UiUtils.applyRoundedChipStyle(tvPriority, R.color.status_success, R.color.status_success_bg);
+            UiUtils.applyThemedChipStyle(tvPriority, R.attr.unilifeStatusSuccess, R.attr.unilifeStatusSuccessBg);
         } else {
             tvPriority.setText(R.string.deadline_priority_medium);
-            UiUtils.applyRoundedChipStyle(tvPriority, R.color.status_warning, R.color.status_warning_bg);
+            UiUtils.applyThemedChipStyle(tvPriority, R.attr.unilifeStatusWarning, R.attr.unilifeStatusWarningBg);
         }
     }
 
@@ -257,7 +268,7 @@ public class MainActivity extends AppCompatActivity {
         tvPinnedNotesEmpty.setVisibility(View.GONE);
 
         LayoutInflater inflater = LayoutInflater.from(this);
-        int whiteColor = ContextCompat.getColor(this, R.color.surface_white);
+        int surfaceColor = ThemeManager.resolveColor(this, R.attr.unilifeSurface);
 
         for (Note note : pinnedNotes) {
             View itemView = inflater.inflate(R.layout.item_home_pinned_note, llPinnedNotes, false);
@@ -266,7 +277,16 @@ public class MainActivity extends AppCompatActivity {
             TextView tvSubject = itemView.findViewById(R.id.tvHomeNoteSubject);
             TextView tvPreview = itemView.findViewById(R.id.tvHomeNotePreview);
 
-            card.setCardBackgroundColor(UiUtils.parseColorSafe(note.getColorHex(), whiteColor));
+            boolean isCustomColor = ThemeManager.isCustomNoteColor(note.getColorHex());
+            card.setCardBackgroundColor(isCustomColor
+                    ? UiUtils.parseColorSafe(note.getColorHex(), surfaceColor)
+                    : surfaceColor);
+            tvTitle.setTextColor(isCustomColor
+                    ? ContextCompat.getColor(this, R.color.note_pastel_text)
+                    : ThemeManager.resolveColor(this, R.attr.unilifeTextPrimary));
+            tvPreview.setTextColor(isCustomColor
+                    ? ContextCompat.getColor(this, R.color.note_pastel_text)
+                    : ThemeManager.resolveColor(this, R.attr.unilifeTextSecondary));
             tvTitle.setText(note.getTitle());
 
             if (note.getSubjectTag() != null && !note.getSubjectTag().trim().isEmpty()) {

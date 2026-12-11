@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_light"
+    android:background="?attr/unilifeBackground"
     android:orientation="vertical"
     tools:context=".activity.GpaActivity">
 
@@ -12,7 +12,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface_white"
+        android:background="?attr/unilifeSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="8dp"
@@ -28,7 +28,7 @@
             android:contentDescription="@string/nav_back"
             android:padding="8dp"
             android:src="@drawable/ic_back"
-            app:tint="@color/text_primary" />
+            app:tint="?attr/unilifeTextPrimary" />
 
         <TextView
             android:layout_width="0dp"
@@ -36,7 +36,7 @@
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:text="@string/gpa_screen_title"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/unilifeTextPrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -55,16 +55,16 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/divider" />
+        android:background="?attr/unilifeDivider" />
 
     <!-- Thẻ tổng kết GPA (FR-04.3) -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
-        app:cardBackgroundColor="@color/primary"
+        app:cardBackgroundColor="?attr/unilifePrimary"
         app:cardCornerRadius="16dp"
-        app:cardElevation="3dp">
+        app:cardElevation="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -92,8 +92,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:alpha="0.85"
                     android:text="@string/gpa_label_gpa4"
-                    android:textColor="@color/primary_light"
+                    android:textColor="@color/surface_white"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -101,7 +102,8 @@
                 android:layout_width="1dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center_vertical"
-                android:background="@color/primary_light" />
+                android:alpha="0.35"
+                android:background="@color/surface_white" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -122,8 +124,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:alpha="0.85"
                     android:text="@string/gpa_label_avg10"
-                    android:textColor="@color/primary_light"
+                    android:textColor="@color/surface_white"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -131,7 +134,8 @@
                 android:layout_width="1dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center_vertical"
-                android:background="@color/primary_light" />
+                android:alpha="0.35"
+                android:background="@color/surface_white" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -152,8 +156,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:alpha="0.85"
                     android:text="@string/gpa_label_credits"
-                    android:textColor="@color/primary_light"
+                    android:textColor="@color/surface_white"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -163,7 +168,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface_white"
+        android:background="?attr/unilifeSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -175,7 +180,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/gpa_semester_filter_label"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/unilifeTextPrimary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -190,7 +195,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/divider" />
+        android:background="?attr/unilifeDivider" />
 
     <!-- Danh sách điểm môn học + Empty State -->
     <FrameLayout
@@ -227,7 +232,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="@string/gpa_empty_title"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/unilifeTextPrimary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -237,7 +242,7 @@
                 android:layout_marginTop="4dp"
                 android:gravity="center"
                 android:text="@string/gpa_empty_hint"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/unilifeTextSecondary"
                 android:textSize="13sp" />
         </LinearLayout>
     </FrameLayout>

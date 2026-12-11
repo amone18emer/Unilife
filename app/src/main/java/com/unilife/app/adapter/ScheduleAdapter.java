@@ -8,10 +8,9 @@ import android.widget.BaseAdapter;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
-
 import com.unilife.app.R;
 import com.unilife.app.model.Schedule;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 import java.util.ArrayList;
@@ -76,7 +75,7 @@ public class ScheduleAdapter extends BaseAdapter {
 
         Schedule item = getItem(position);
         int accentColor = UiUtils.parseColorSafe(item.getColorHex(),
-                ContextCompat.getColor(context, R.color.primary));
+                ThemeManager.resolveColor(context, R.attr.unilifePrimary));
         holder.viewColor.setBackgroundColor(accentColor);
         holder.tvTime.setText(context.getString(R.string.schedule_time_range,
                 item.getStartTime(), item.getEndTime()));

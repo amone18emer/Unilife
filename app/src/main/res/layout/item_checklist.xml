@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
         android:layout_weight="1"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/unilifeTextPrimary"
         android:textSize="14sp" />
 
     <ImageButton
@@ -35,5 +35,5 @@
         android:focusableInTouchMode="false"
         android:padding="6dp"
         android:src="@drawable/ic_delete"
-        app:tint="@color/text_secondary" />
+        app:tint="?attr/unilifeTextSecondary" />
 </LinearLayout>

@@ -25,6 +25,7 @@ import com.unilife.app.database.ScheduleDao;
 import com.unilife.app.model.Note;
 import com.unilife.app.model.NoteChecklist;
 import com.unilife.app.utils.NoteTemplateUtils;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 import java.util.ArrayList;
@@ -71,9 +72,11 @@ public class NoteDetailActivity extends AppCompatActivity
     private String initialColorHex = Note.DEFAULT_COLOR_HEX;
     private boolean initialPinned = false;
     private boolean checklistChangedOnNewNote = false;
+    private String appliedThemeKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        appliedThemeKey = ThemeManager.applyTheme(this, false);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_note_detail);
 
@@ -246,14 +249,22 @@ public class NoteDetailActivity extends AppCompatActivity
     }
 
     private void updatePinButtonState() {
-        int color = ContextCompat.getColor(this,
-                currentNote.isPinned() ? R.color.primary : R.color.text_secondary);
+        int color = ThemeManager.resolveColor(this,
+                currentNote.isPinned() ? R.attr.unilifePrimary : R.attr.unilifeTextSecondary);
         btnPin.setColorFilter(color);
     }
 
     private void applyBackgroundColor() {
-        int white = ContextCompat.getColor(this, R.color.surface_white);
-        rootNoteDetail.setBackgroundColor(UiUtils.parseColorSafe(currentNote.getColorHex(), white));
+        int surface = ThemeManager.resolveColor(this, R.attr.unilifeSurface);
+        boolean isCustom = ThemeManager.isCustomNoteColor(currentNote.getColorHex());
+        rootNoteDetail.setBackgroundColor(isCustom
+                ? UiUtils.parseColorSafe(currentNote.getColorHex(), surface)
+                : surface);
+        int textColor = isCustom
+                ? ContextCompat.getColor(this, R.color.note_pastel_text)
+                : ThemeManager.resolveColor(this, R.attr.unilifeTextPrimary);
+        edtTitle.setTextColor(textColor);
+        edtContent.setTextColor(textColor);
     }
 
     private void addChecklistItem() {

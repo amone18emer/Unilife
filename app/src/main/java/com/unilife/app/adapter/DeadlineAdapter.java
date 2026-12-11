@@ -10,11 +10,10 @@ import android.widget.CheckBox;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
-
 import com.unilife.app.R;
 import com.unilife.app.model.Deadline;
 import com.unilife.app.utils.DateTimeUtils;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 import java.util.ArrayList;
@@ -91,10 +90,10 @@ public class DeadlineAdapter extends BaseAdapter {
         holder.tvTitle.setText(item.getTitle());
         if (isDone) {
             holder.tvTitle.setPaintFlags(holder.tvTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            holder.tvTitle.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+            holder.tvTitle.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeTextSecondary));
         } else {
             holder.tvTitle.setPaintFlags(holder.tvTitle.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
-            holder.tvTitle.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
+            holder.tvTitle.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeTextPrimary));
         }
 
         if (item.getSubjectName() != null && !item.getSubjectName().trim().isEmpty()) {
@@ -109,15 +108,15 @@ public class DeadlineAdapter extends BaseAdapter {
 
         String todayIso = DateTimeUtils.getTodayIsoDate();
         if (!isDone && DateTimeUtils.isOverdue(item.getDueDate(), todayIso)) {
-            holder.tvDueDate.setTextColor(ContextCompat.getColor(context, R.color.status_danger));
+            holder.tvDueDate.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeStatusDanger));
             holder.tvUrgentBadge.setVisibility(View.VISIBLE);
             holder.tvUrgentBadge.setText(R.string.deadline_badge_overdue);
         } else if (!isDone && DateTimeUtils.isDueToday(item.getDueDate(), todayIso)) {
-            holder.tvDueDate.setTextColor(ContextCompat.getColor(context, R.color.status_danger));
+            holder.tvDueDate.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeStatusDanger));
             holder.tvUrgentBadge.setVisibility(View.VISIBLE);
             holder.tvUrgentBadge.setText(R.string.deadline_badge_today);
         } else {
-            holder.tvDueDate.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+            holder.tvDueDate.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeTextSecondary));
             holder.tvUrgentBadge.setVisibility(View.GONE);
         }
 
@@ -136,26 +135,26 @@ public class DeadlineAdapter extends BaseAdapter {
     private void bindPriority(TextView tv, String priority) {
         if (Deadline.PRIORITY_HIGH.equals(priority)) {
             tv.setText(R.string.deadline_priority_high);
-            UiUtils.applyRoundedChipStyle(tv, R.color.status_danger, R.color.status_danger_bg);
+            UiUtils.applyThemedChipStyle(tv, R.attr.unilifeStatusDanger, R.attr.unilifeStatusDangerBg);
         } else if (Deadline.PRIORITY_LOW.equals(priority)) {
             tv.setText(R.string.deadline_priority_low);
-            UiUtils.applyRoundedChipStyle(tv, R.color.status_success, R.color.status_success_bg);
+            UiUtils.applyThemedChipStyle(tv, R.attr.unilifeStatusSuccess, R.attr.unilifeStatusSuccessBg);
         } else {
             tv.setText(R.string.deadline_priority_medium);
-            UiUtils.applyRoundedChipStyle(tv, R.color.status_warning, R.color.status_warning_bg);
+            UiUtils.applyThemedChipStyle(tv, R.attr.unilifeStatusWarning, R.attr.unilifeStatusWarningBg);
         }
     }
 
     private void bindStatus(TextView tv, String status) {
         if (Deadline.STATUS_DONE.equals(status)) {
             tv.setText(R.string.deadline_status_done);
-            UiUtils.applyRoundedChipStyle(tv, R.color.status_success, R.color.status_success_bg);
+            UiUtils.applyThemedChipStyle(tv, R.attr.unilifeStatusSuccess, R.attr.unilifeStatusSuccessBg);
         } else if (Deadline.STATUS_DOING.equals(status)) {
             tv.setText(R.string.deadline_status_doing);
-            UiUtils.applyRoundedChipStyle(tv, R.color.primary, R.color.primary_light);
+            UiUtils.applyThemedChipStyle(tv, R.attr.unilifePrimary, R.attr.unilifePrimaryLight);
         } else {
             tv.setText(R.string.deadline_status_todo);
-            UiUtils.applyRoundedChipStyle(tv, R.color.text_secondary, R.color.background_light);
+            UiUtils.applyThemedChipStyle(tv, R.attr.unilifeTextSecondary, R.attr.unilifeBackground);
         }
     }
 

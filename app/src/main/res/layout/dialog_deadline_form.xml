@@ -13,7 +13,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/deadline_field_title"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/unilifeTextSecondary"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="@string/deadline_field_subject"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/unilifeTextSecondary"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -50,7 +50,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="@string/deadline_field_due_date"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/unilifeTextSecondary"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -82,7 +82,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/deadline_field_priority"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/unilifeTextSecondary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -104,7 +104,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/deadline_field_status"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/unilifeTextSecondary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 

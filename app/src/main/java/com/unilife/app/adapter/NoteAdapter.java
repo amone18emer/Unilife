@@ -15,6 +15,7 @@ import com.google.android.material.card.MaterialCardView;
 import com.unilife.app.R;
 import com.unilife.app.model.Note;
 import com.unilife.app.utils.DateTimeUtils;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 import java.util.ArrayList;
@@ -83,8 +84,21 @@ public class NoteAdapter extends BaseAdapter {
         }
 
         Note item = getItem(position);
-        int whiteColor = ContextCompat.getColor(context, R.color.surface_white);
-        holder.cardNote.setCardBackgroundColor(UiUtils.parseColorSafe(item.getColorHex(), whiteColor));
+        int surfaceColor = ThemeManager.resolveColor(context, R.attr.unilifeSurface);
+        boolean isCustomColor = ThemeManager.isCustomNoteColor(item.getColorHex());
+        holder.cardNote.setCardBackgroundColor(isCustomColor
+                ? UiUtils.parseColorSafe(item.getColorHex(), surfaceColor)
+                : surfaceColor);
+
+        int titleColor = isCustomColor
+                ? ContextCompat.getColor(context, R.color.note_pastel_text)
+                : ThemeManager.resolveColor(context, R.attr.unilifeTextPrimary);
+        int subColor = isCustomColor
+                ? ContextCompat.getColor(context, R.color.note_pastel_text)
+                : ThemeManager.resolveColor(context, R.attr.unilifeTextSecondary);
+        holder.tvTitle.setTextColor(titleColor);
+        holder.tvPreview.setTextColor(subColor);
+        holder.tvUpdatedAt.setTextColor(subColor);
 
         holder.imgPin.setVisibility(item.isPinned() ? View.VISIBLE : View.GONE);
         holder.tvTitle.setText(item.getTitle());

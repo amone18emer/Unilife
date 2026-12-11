@@ -17,7 +17,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import com.unilife.app.R;
 import com.unilife.app.adapter.DeadlineAdapter;
@@ -26,6 +25,7 @@ import com.unilife.app.database.ScheduleDao;
 import com.unilife.app.model.Deadline;
 import com.unilife.app.utils.DateTimeUtils;
 import com.unilife.app.utils.NavHelper;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 import java.util.List;
@@ -53,9 +53,11 @@ public class DeadlineActivity extends AppCompatActivity implements DeadlineAdapt
     private String selectedStatus = null;
     private String selectedPriority = null;
     private String selectedSubject = null;
+    private String appliedThemeKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        appliedThemeKey = ThemeManager.applyTheme(this, true);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_deadline);
 
@@ -69,6 +71,9 @@ public class DeadlineActivity extends AppCompatActivity implements DeadlineAdapt
     @Override
     protected void onResume() {
         super.onResume();
+        if (ThemeManager.syncThemeIfChanged(this, appliedThemeKey)) {
+            return;
+        }
         NavHelper.setupBottomNav(this, NavHelper.TAB_DEADLINE);
         loadDeadlines();
     }
@@ -110,8 +115,8 @@ public class DeadlineActivity extends AppCompatActivity implements DeadlineAdapt
     private void selectStatusTab(String status) {
         selectedStatus = status;
         String[] tabStatuses = {null, Deadline.STATUS_TODO, Deadline.STATUS_DOING, Deadline.STATUS_DONE};
-        int white = ContextCompat.getColor(this, R.color.surface_white);
-        int textPrimary = ContextCompat.getColor(this, R.color.text_primary);
+        int white = getColor(R.color.surface_white);
+        int textPrimary = ThemeManager.resolveColor(this, R.attr.unilifeTextPrimary);
 
         for (int i = 0; i < statusTabs.length; i++) {
             boolean isSelected = (status == null && tabStatuses[i] == null)

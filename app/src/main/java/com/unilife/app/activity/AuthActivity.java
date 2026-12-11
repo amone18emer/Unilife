@@ -18,6 +18,7 @@ import com.google.firebase.auth.FirebaseAuthException;
 import com.unilife.app.R;
 import com.unilife.app.sync.FirebaseSyncManager;
 import com.unilife.app.sync.SyncPrefs;
+import com.unilife.app.utils.ThemeManager;
 
 /**
  * MH-07: Màn hình Đăng nhập / Đăng ký tài khoản Firebase cho tính năng đồng bộ đám mây (FR-08.1, FR-08.2, LG-02).
@@ -37,9 +38,11 @@ public class AuthActivity extends AppCompatActivity {
 
     private FirebaseSyncManager syncManager;
     private SyncPrefs syncPrefs;
+    private String appliedThemeKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        appliedThemeKey = ThemeManager.applyTheme(this, false);
         super.onCreate(savedInstanceState);
 
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {

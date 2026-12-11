@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="unilifePrimary" format="color" />
+    <attr name="unilifePrimaryDark" format="color" />
+    <attr name="unilifePrimaryLight" format="color" />
+    <attr name="unilifeBackground" format="color" />
+    <attr name="unilifeSurface" format="color" />
+    <attr name="unilifeCardStroke" format="color" />
+    <attr name="unilifeDivider" format="color" />
+    <attr name="unilifeTextPrimary" format="color" />
+    <attr name="unilifeTextSecondary" format="color" />
+    <attr name="unilifeTextMuted" format="color" />
+    <attr name="unilifeStatusSuccess" format="color" />
+    <attr name="unilifeStatusSuccessBg" format="color" />
+    <attr name="unilifeStatusWarning" format="color" />
+    <attr name="unilifeStatusWarningBg" format="color" />
+    <attr name="unilifeStatusDanger" format="color" />
+    <attr name="unilifeStatusDangerBg" format="color" />
+    <attr name="unilifeIsDark" format="boolean" />
+</resources>

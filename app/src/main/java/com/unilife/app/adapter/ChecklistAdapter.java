@@ -10,10 +10,9 @@ import android.widget.CheckBox;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
-
 import com.unilife.app.R;
 import com.unilife.app.model.NoteChecklist;
+import com.unilife.app.utils.ThemeManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -93,10 +92,10 @@ public class ChecklistAdapter extends BaseAdapter {
         holder.tvText.setText(item.getItemText());
         if (checked) {
             holder.tvText.setPaintFlags(holder.tvText.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            holder.tvText.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+            holder.tvText.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeTextSecondary));
         } else {
             holder.tvText.setPaintFlags(holder.tvText.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
-            holder.tvText.setTextColor(ContextCompat.getColor(context, R.color.text_primary));
+            holder.tvText.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeTextPrimary));
         }
 
         holder.btnDelete.setOnClickListener(v -> {

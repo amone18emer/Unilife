@@ -14,7 +14,6 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import com.unilife.app.R;
 import com.unilife.app.adapter.ScheduleAdapter;
@@ -26,6 +25,7 @@ import com.unilife.app.model.Note;
 import com.unilife.app.model.Schedule;
 import com.unilife.app.utils.DateTimeUtils;
 import com.unilife.app.utils.NavHelper;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 import java.util.List;
@@ -47,9 +47,11 @@ public class ScheduleActivity extends AppCompatActivity implements ScheduleAdapt
     private ScheduleAdapter adapter;
     private TextView[] dayTabs;
     private int selectedDayOfWeek;
+    private String appliedThemeKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        appliedThemeKey = ThemeManager.applyTheme(this, true);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_schedule);
 
@@ -65,6 +67,9 @@ public class ScheduleActivity extends AppCompatActivity implements ScheduleAdapt
     @Override
     protected void onResume() {
         super.onResume();
+        if (ThemeManager.syncThemeIfChanged(this, appliedThemeKey)) {
+            return;
+        }
         NavHelper.setupBottomNav(this, NavHelper.TAB_SCHEDULE);
         loadSchedulesForSelectedDay();
     }
@@ -100,14 +105,14 @@ public class ScheduleActivity extends AppCompatActivity implements ScheduleAdapt
 
     private void selectDayTab(int dayOfWeek) {
         selectedDayOfWeek = dayOfWeek;
-        int white = ContextCompat.getColor(this, R.color.surface_white);
-        int textPrimary = ContextCompat.getColor(this, R.color.text_primary);
+        int selectedText = getColor(R.color.surface_white);
+        int textPrimary = ThemeManager.resolveColor(this, R.attr.unilifeTextPrimary);
 
         for (int i = 0; i < dayTabs.length; i++) {
             boolean isSelected = (i + 2) == dayOfWeek;
             dayTabs[i].setBackgroundResource(isSelected
                     ? R.drawable.bg_day_selected : R.drawable.bg_day_unselected);
-            dayTabs[i].setTextColor(isSelected ? white : textPrimary);
+            dayTabs[i].setTextColor(isSelected ? selectedText : textPrimary);
         }
         loadSchedulesForSelectedDay();
     }
@@ -263,7 +268,7 @@ public class ScheduleActivity extends AppCompatActivity implements ScheduleAdapt
         } else {
             for (Note n : linkedNotes) {
                 TextView row = addSimpleRow(llNotes, "• " + n.getTitle(), false);
-                row.setTextColor(ContextCompat.getColor(this, R.color.primary));
+                row.setTextColor(ThemeManager.resolveColor(this, R.attr.unilifePrimary));
                 row.setOnClickListener(v -> {
                     hubDialog.dismiss();
                     Intent intent = new Intent(this, NoteDetailActivity.class);
@@ -281,8 +286,8 @@ public class ScheduleActivity extends AppCompatActivity implements ScheduleAdapt
         tv.setText(text);
         tv.setTextSize(14f);
         tv.setPadding(0, 6, 0, 6);
-        tv.setTextColor(ContextCompat.getColor(this,
-                isMuted ? R.color.text_secondary : R.color.text_primary));
+        tv.setTextColor(ThemeManager.resolveColor(this,
+                isMuted ? R.attr.unilifeTextSecondary : R.attr.unilifeTextPrimary));
         container.addView(tv);
         return tv;
     }

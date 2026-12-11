@@ -18,7 +18,6 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 
 import com.unilife.app.R;
 
@@ -108,10 +107,11 @@ public final class UiUtils {
     }
 
     /**
-     * Cập nhật trạng thái chọn cho một tab trong Bottom Nav.
+     * Cập nhật trạng thái chọn cho một tab trong Bottom Nav theo Theme hiện tại.
      */
     public static void styleBottomNavTab(Activity activity, ImageView icon, TextView label, boolean isActive) {
-        int color = ContextCompat.getColor(activity, isActive ? R.color.primary : R.color.text_secondary);
+        int color = ThemeManager.resolveColor(activity,
+                isActive ? R.attr.unilifePrimary : R.attr.unilifeTextSecondary);
         if (icon != null) {
             icon.setColorFilter(color);
         }
@@ -134,7 +134,7 @@ public final class UiUtils {
         container.removeAllViews();
         int sizePx = (int) (30 * context.getResources().getDisplayMetrics().density);
         int marginPx = (int) (10 * context.getResources().getDisplayMetrics().density);
-        int selectedBorder = ContextCompat.getColor(context, R.color.text_primary);
+        int selectedBorder = ThemeManager.resolveColor(context, R.attr.unilifeTextPrimary);
 
         View[] swatchViews = new View[colorHexList.length];
         for (int i = 0; i < colorHexList.length; i++) {
@@ -168,16 +168,30 @@ public final class UiUtils {
     }
 
     /**
-     * Tô màu chữ và nền bo tròn thống nhất cho các badge/chip trạng thái (Deadline, Ghi chú, Trang chủ).
+     * Tô màu chữ và nền bo tròn thống nhất theo Theme hiện tại cho các badge/chip trạng thái.
      */
-    public static void applyRoundedChipStyle(TextView textView, int textColorRes, int bgColorRes) {
+    public static void applyThemedChipStyle(TextView textView, int textColorAttr, int bgColorAttr) {
         Context context = textView.getContext();
-        float radiusPx = 12f * context.getResources().getDisplayMetrics().density;
+        float radiusPx = 10f * context.getResources().getDisplayMetrics().density;
         GradientDrawable gd = new GradientDrawable();
         gd.setShape(GradientDrawable.RECTANGLE);
         gd.setCornerRadius(radiusPx);
-        gd.setColor(ContextCompat.getColor(context, bgColorRes));
-        textView.setTextColor(ContextCompat.getColor(context, textColorRes));
+        gd.setColor(ThemeManager.resolveColor(context, bgColorAttr));
+        textView.setTextColor(ThemeManager.resolveColor(context, textColorAttr));
+        textView.setBackground(gd);
+    }
+
+    /**
+     * Tô màu chữ và nền bo tròn thống nhất cho các badge/chip theo mã tài nguyên màu cố định.
+     */
+    public static void applyRoundedChipStyle(TextView textView, int textColorRes, int bgColorRes) {
+        Context context = textView.getContext();
+        float radiusPx = 10f * context.getResources().getDisplayMetrics().density;
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.RECTANGLE);
+        gd.setCornerRadius(radiusPx);
+        gd.setColor(context.getColor(bgColorRes));
+        textView.setTextColor(context.getColor(textColorRes));
         textView.setBackground(gd);
     }
 

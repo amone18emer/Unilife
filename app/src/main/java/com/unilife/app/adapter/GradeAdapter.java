@@ -8,11 +8,10 @@ import android.widget.BaseAdapter;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
-
 import com.unilife.app.R;
 import com.unilife.app.model.Grade;
 import com.unilife.app.utils.GpaUtils;
+import com.unilife.app.utils.ThemeManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -106,17 +105,17 @@ public class GradeAdapter extends BaseAdapter {
 
     private void styleLetterBadge(TextView tvLetter, double score4) {
         if (score4 >= 3.5) {
-            tvLetter.setTextColor(ContextCompat.getColor(context, R.color.status_success));
-            tvLetter.setBackgroundColor(ContextCompat.getColor(context, R.color.status_success_bg));
+            tvLetter.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeStatusSuccess));
+            tvLetter.setBackgroundColor(ThemeManager.resolveColor(context, R.attr.unilifeStatusSuccessBg));
         } else if (score4 >= 2.0) {
-            tvLetter.setTextColor(ContextCompat.getColor(context, R.color.primary));
-            tvLetter.setBackgroundColor(ContextCompat.getColor(context, R.color.primary_light));
+            tvLetter.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifePrimary));
+            tvLetter.setBackgroundColor(ThemeManager.resolveColor(context, R.attr.unilifePrimaryLight));
         } else if (score4 >= 1.0) {
-            tvLetter.setTextColor(ContextCompat.getColor(context, R.color.status_warning));
-            tvLetter.setBackgroundColor(ContextCompat.getColor(context, R.color.status_warning_bg));
+            tvLetter.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeStatusWarning));
+            tvLetter.setBackgroundColor(ThemeManager.resolveColor(context, R.attr.unilifeStatusWarningBg));
         } else {
-            tvLetter.setTextColor(ContextCompat.getColor(context, R.color.status_danger));
-            tvLetter.setBackgroundColor(ContextCompat.getColor(context, R.color.status_danger_bg));
+            tvLetter.setTextColor(ThemeManager.resolveColor(context, R.attr.unilifeStatusDanger));
+            tvLetter.setBackgroundColor(ThemeManager.resolveColor(context, R.attr.unilifeStatusDangerBg));
         }
     }
 

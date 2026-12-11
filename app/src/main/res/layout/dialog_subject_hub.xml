@@ -13,7 +13,7 @@
             android:id="@+id/tvSubjectHubTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/primary"
+            android:textColor="?attr/unilifePrimary"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -22,7 +22,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/text_secondary"
+            android:textColor="?attr/unilifeTextSecondary"
             android:textSize="13sp" />
 
         <TextView
@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/subject_hub_deadlines"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/unilifeTextPrimary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:text="@string/subject_hub_notes"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/unilifeTextPrimary"
             android:textSize="14sp"
             android:textStyle="bold" />
 

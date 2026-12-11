@@ -15,6 +15,7 @@ import com.unilife.app.database.NoteChecklistDao;
 import com.unilife.app.database.NoteDao;
 import com.unilife.app.model.Note;
 import com.unilife.app.utils.NavHelper;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 import java.util.List;
@@ -29,9 +30,11 @@ public class NoteActivity extends AppCompatActivity implements NoteAdapter.OnNot
     private NoteChecklistDao checklistDao;
     private NoteAdapter adapter;
     private String currentQuery = "";
+    private String appliedThemeKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        appliedThemeKey = ThemeManager.applyTheme(this, true);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_note);
 
@@ -44,6 +47,9 @@ public class NoteActivity extends AppCompatActivity implements NoteAdapter.OnNot
     @Override
     protected void onResume() {
         super.onResume();
+        if (ThemeManager.syncThemeIfChanged(this, appliedThemeKey)) {
+            return;
+        }
         NavHelper.setupBottomNav(this, NavHelper.TAB_NOTE);
         loadNotes();
     }

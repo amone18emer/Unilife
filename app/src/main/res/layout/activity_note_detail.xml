@@ -5,7 +5,7 @@
     android:id="@+id/rootNoteDetail"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_white"
+    android:background="?attr/unilifeSurface"
     android:orientation="vertical"
     tools:context=".activity.NoteDetailActivity">
 
@@ -13,7 +13,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface_white"
+        android:background="?attr/unilifeSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="8dp"
@@ -29,7 +29,7 @@
             android:contentDescription="@string/nav_back"
             android:padding="8dp"
             android:src="@drawable/ic_back"
-            app:tint="@color/text_primary" />
+            app:tint="?attr/unilifeTextPrimary" />
 
         <TextView
             android:id="@+id/tvNoteDetailHeader"
@@ -38,7 +38,7 @@
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:text="@string/note_detail_title_edit"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/unilifeTextPrimary"
             android:textSize="17sp"
             android:textStyle="bold" />
 
@@ -50,7 +50,7 @@
             android:contentDescription="@string/note_pin_action"
             android:padding="8dp"
             android:src="@drawable/ic_pin"
-            app:tint="@color/text_secondary" />
+            app:tint="?attr/unilifeTextSecondary" />
 
         <ImageButton
             android:id="@+id/btnNoteDelete"
@@ -60,7 +60,7 @@
             android:contentDescription="@string/note_delete_action"
             android:padding="8dp"
             android:src="@drawable/ic_delete"
-            app:tint="@color/status_danger" />
+            app:tint="?attr/unilifeStatusDanger" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNoteSave"
@@ -78,7 +78,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/divider" />
+        android:background="?attr/unilifeDivider" />
 
     <!-- Vùng soạn thảo ghi chú và khối Checklist -->
     <ScrollView
@@ -101,10 +101,11 @@
                 android:background="@android:color/transparent"
                 android:hint="@string/note_field_title"
                 android:inputType="textCapSentences"
-                android:paddingTop="4dp"
-                android:paddingBottom="8dp"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:paddingTop="6dp"
+                android:paddingBottom="10dp"
+                android:textColor="?attr/unilifeTextPrimary"
+                android:textColorHint="?attr/unilifeTextMuted"
+                android:textSize="23sp"
                 android:textStyle="bold" />
 
             <AutoCompleteTextView
@@ -133,7 +134,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="10dp"
                     android:text="@string/note_field_color"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/unilifeTextSecondary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -150,7 +151,7 @@
                 android:layout_height="1dp"
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="12dp"
-                android:background="@color/divider" />
+                android:background="?attr/unilifeDivider" />
 
             <EditText
                 android:id="@+id/edtNoteContent"
@@ -162,7 +163,7 @@
                 android:inputType="textMultiLine|textCapSentences"
                 android:lineSpacingExtra="4dp"
                 android:minLines="5"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/unilifeTextPrimary"
                 android:textSize="15sp" />
 
             <View
@@ -170,7 +171,7 @@
                 android:layout_height="1dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="14dp"
-                android:background="@color/divider" />
+                android:background="?attr/unilifeDivider" />
 
             <!-- Khu vực Khối Checklist (FR-06) -->
             <LinearLayout
@@ -184,7 +185,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/note_checklist_section"
-                    android:textColor="@color/text_primary"
+                    android:textColor="?attr/unilifeTextPrimary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -197,7 +198,7 @@
                     android:paddingTop="3dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="3dp"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/unilifePrimary"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -241,7 +242,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:divider="@color/divider"
+                android:divider="?attr/unilifeDivider"
                 android:dividerHeight="1dp"
                 android:nestedScrollingEnabled="false" />
 
@@ -253,7 +254,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:text="@string/note_checklist_empty"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/unilifeTextSecondary"
                 android:textSize="13sp"
                 android:visibility="gone" />
         </LinearLayout>

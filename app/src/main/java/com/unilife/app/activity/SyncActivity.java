@@ -18,6 +18,7 @@ import com.unilife.app.R;
 import com.unilife.app.sync.FirebaseSyncManager;
 import com.unilife.app.sync.SyncPrefs;
 import com.unilife.app.utils.DateTimeUtils;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 /**
@@ -29,6 +30,7 @@ public class SyncActivity extends AppCompatActivity {
     private TextView tvStatusBadge;
     private TextView tvLastTime;
     private TextView tvPendingCount;
+    private TextView tvCurrentTheme;
     private SwitchCompat swAutoSync;
     private ProgressBar pbLoading;
     private MaterialButton btnSyncNow;
@@ -36,9 +38,11 @@ public class SyncActivity extends AppCompatActivity {
 
     private FirebaseSyncManager syncManager;
     private SyncPrefs syncPrefs;
+    private String appliedThemeKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        appliedThemeKey = ThemeManager.applyTheme(this, false);
         super.onCreate(savedInstanceState);
 
         if (FirebaseAuth.getInstance().getCurrentUser() == null) {
@@ -58,6 +62,9 @@ public class SyncActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (ThemeManager.syncThemeIfChanged(this, appliedThemeKey)) {
+            return;
+        }
         if (FirebaseAuth.getInstance().getCurrentUser() == null) {
             redirectToAuth();
             return;
@@ -70,6 +77,7 @@ public class SyncActivity extends AppCompatActivity {
         tvStatusBadge = findViewById(R.id.tvSyncStatusBadge);
         tvLastTime = findViewById(R.id.tvSyncLastTime);
         tvPendingCount = findViewById(R.id.tvSyncPendingCount);
+        tvCurrentTheme = findViewById(R.id.tvSyncCurrentTheme);
         swAutoSync = findViewById(R.id.swAutoSync);
         pbLoading = findViewById(R.id.pbSyncLoading);
         btnSyncNow = findViewById(R.id.btnSyncNow);
@@ -80,6 +88,8 @@ public class SyncActivity extends AppCompatActivity {
 
     private void setupActions() {
         findViewById(R.id.btnSyncBack).setOnClickListener(v -> finish());
+        findViewById(R.id.cardSyncTheme).setOnClickListener(v -> ThemeManager.showThemePickerDialog(this));
+        findViewById(R.id.btnSyncChangeTheme).setOnClickListener(v -> ThemeManager.showThemePickerDialog(this));
 
         swAutoSync.setOnCheckedChangeListener((buttonView, isChecked) ->
                 syncPrefs.setAutoSyncEnabled(isChecked));
@@ -89,6 +99,9 @@ public class SyncActivity extends AppCompatActivity {
     }
 
     private void refreshSyncStatus() {
+        if (tvCurrentTheme != null) {
+            tvCurrentTheme.setText(ThemeManager.getCurrentThemeTitleRes(this));
+        }
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
             return;
@@ -108,17 +121,17 @@ public class SyncActivity extends AppCompatActivity {
         boolean online = syncManager.isNetworkAvailable();
         if (!online) {
             tvStatusBadge.setText(R.string.sync_status_offline);
-            UiUtils.applyRoundedChipStyle(tvStatusBadge, R.color.status_warning, R.color.status_warning_bg);
+            UiUtils.applyThemedChipStyle(tvStatusBadge, R.attr.unilifeStatusWarning, R.attr.unilifeStatusWarningBg);
         } else if (pendingCount > 0) {
             tvStatusBadge.setText(getString(R.string.sync_status_pending, pendingCount));
-            UiUtils.applyRoundedChipStyle(tvStatusBadge, R.color.primary, R.color.primary_light);
+            UiUtils.applyThemedChipStyle(tvStatusBadge, R.attr.unilifePrimary, R.attr.unilifePrimaryLight);
         } else if (lastSyncAt > 0L) {
             tvStatusBadge.setText(getString(R.string.sync_status_synced_at,
                     DateTimeUtils.formatTimestampHHmm(lastSyncAt)));
-            UiUtils.applyRoundedChipStyle(tvStatusBadge, R.color.status_success, R.color.status_success_bg);
+            UiUtils.applyThemedChipStyle(tvStatusBadge, R.attr.unilifeStatusSuccess, R.attr.unilifeStatusSuccessBg);
         } else {
             tvStatusBadge.setText(R.string.sync_status_ready);
-            UiUtils.applyRoundedChipStyle(tvStatusBadge, R.color.primary, R.color.primary_light);
+            UiUtils.applyThemedChipStyle(tvStatusBadge, R.attr.unilifePrimary, R.attr.unilifePrimaryLight);
         }
     }
 

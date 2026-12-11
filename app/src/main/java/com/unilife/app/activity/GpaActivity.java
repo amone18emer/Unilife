@@ -20,6 +20,7 @@ import com.unilife.app.database.GradeDao;
 import com.unilife.app.database.ScheduleDao;
 import com.unilife.app.model.Grade;
 import com.unilife.app.utils.GpaUtils;
+import com.unilife.app.utils.ThemeManager;
 import com.unilife.app.utils.UiUtils;
 
 import java.util.ArrayList;
@@ -43,9 +44,11 @@ public class GpaActivity extends AppCompatActivity implements GradeAdapter.OnGra
     private ArrayAdapter<String> semesterSpinnerAdapter;
     private String selectedSemester = null;
     private boolean suppressSpinnerCallback = false;
+    private String appliedThemeKey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        appliedThemeKey = ThemeManager.applyTheme(this, false);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_gpa);
 
@@ -54,6 +57,12 @@ public class GpaActivity extends AppCompatActivity implements GradeAdapter.OnGra
 
         setupViews();
         refreshSemesterOptionsAndGrades();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ThemeManager.syncThemeIfChanged(this, appliedThemeKey);
     }
 
     private void setupViews() {
