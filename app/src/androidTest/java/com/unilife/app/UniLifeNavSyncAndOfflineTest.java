@@ -86,6 +86,9 @@ public class UniLifeNavSyncAndOfflineTest {
 
             // Bấm Back thêm 1 lần nữa tại Trang chủ sẽ thoát ứng dụng (MainActivity -> DESTROYED)
             Espresso.pressBackUnconditionally();
+            for (int i = 0; i < 30 && scenario.getState() != Lifecycle.State.DESTROYED; i++) {
+                android.os.SystemClock.sleep(100);
+            }
             assertEquals(Lifecycle.State.DESTROYED, scenario.getState());
         }
     }
