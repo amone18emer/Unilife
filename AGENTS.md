@@ -43,12 +43,12 @@ Mỗi khi hoàn thiện một tính năng, màn hình hoặc giao diện mới v
    - Mỗi Issue bắt buộc ghi rõ: Mã yêu cầu SRS (`FR`, `MH`, `BR`, `NFR`), danh sách tệp liên quan, checklist đầu việc chi tiết và tiêu chí nghiệm thu.
    - Đánh nhãn phân công tương ứng theo bảng 6 thành viên bên dưới (trưởng nhóm có thể gán `Assignees` trực tiếp trên GitHub sau):
 
-| Thành viên | Vai trò chính | Phân hệ phụ trách |
-| :--- | :--- | :--- |
-| **Thành viên 1** | Nhóm trưởng / Core Architect | `UniLifeDbHelper`, 5 `Model`, 5 `DAO`, `NavHelper`, rà soát PR |
-| **Thành viên 2** | UI/UX & Trang chủ | `layout_bottom_nav.xml`, `MH-01` (`MainActivity`), giao diện chung |
-| **Thành viên 3** | Lịch học & Liên kết môn | `MH-02` (`ScheduleActivity`, `ScheduleAdapter`), `FR-07` tổng quan môn |
-| **Thành viên 4** | Quản lý Deadline | `MH-03` (`DeadlineActivity`, `DeadlineAdapter`), lọc & trạng thái |
-| **Thành viên 5** | Tính điểm GPA & Kiểm thử | `MH-04` (`GpaActivity`, `GradeAdapter`), `GpaUtils`, Unit Test biên điểm |
-| **Thành viên 6** | Ghi chú Notion & Đồng bộ | `MH-05`/`MH-06` (`NoteActivity`, `NoteDetailActivity`, Checklist) & `FR-08` (`MH-07`/`MH-08`) |
+| Nhãn | Thành viên (MSSV) | Vai trò chính | Phân hệ phụ trách |
+| :--- | :--- | :--- | :--- |
+| `member-1` | **Phạm Hoài Nam** (`745102068`) | Core, Sync & Release | `UniLifeDbHelper`, 5 `Model`, 5 `DAO`, `FirebaseSyncManager`, Release APK |
+| `member-2` | **Phạm Anh Quân** (`745102085`) | Nhóm trưởng / UI Trang chủ | Quản lý repo `amone18emer/Unilife`, `layout_bottom_nav.xml`, `MH-01` (`MainActivity`), responsive |
+| `member-3` | **Lương Thị Ngọc Ánh** (`715102026`) | Lịch học & Liên kết môn | `MH-02` (`ScheduleActivity`, `ScheduleAdapter`), `FR-07` tổng quan môn |
+| `member-4` | **Nguyễn Thành Nam** (`745102067`) | Quản lý Deadline & QA | `MH-03` (`DeadlineActivity`, `DeadlineAdapter`), lọc trạng thái & kiểm thử Offline |
+| `member-5` | **Hoàng Thị Thanh Kiều** (`745102049`) | Tính điểm GPA & Kiểm thử | `MH-04` (`GpaActivity`, `GradeAdapter`), `GpaUtils`, Unit/Espresso Test |
+| `member-6` | **Nguyễn Thị Lan Phương** (`715102158`) | Ghi chú Notion & Auth/Sync UI | `MH-05`/`MH-06` (`NoteActivity`, `NoteDetailActivity`, Checklist) & `MH-07`/`MH-08` |
 
