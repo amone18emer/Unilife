@@ -8,9 +8,9 @@
 
 ## 📥 Tải bản cài đặt dùng thử (APK)
 
-- **Tải trực tiếp tệp cài đặt:** [GitHub Releases (`v1.0.0`)](https://github.com/amone18emer/Unilife/releases)
+- **Tải trực tiếp tệp cài đặt:** [GitHub Releases (`v1.1.0` — Mới nhất)](https://github.com/amone18emer/Unilife/releases/latest)
 - **Cách cài đặt:**
-  1. Tải tệp `UniLife-v1.0.0.apk` từ mục **Releases**.
+  1. Tải tệp `UniLife-v1.1.0.apk` từ mục **Releases**.
   2. Trên điện thoại Android (`Android 7.0+` / API 24+), mở tệp `.apk` để cài đặt trực tiếp; hoặc kéo thả vào máy ảo Android Studio.
 
 ---
