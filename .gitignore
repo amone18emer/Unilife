@@ -48,8 +48,9 @@ proguard/
 *.jks
 *.keystore
 
-# Firebase configuration (bỏ comment dòng dưới nếu không muốn đẩy google-services.json lên repo công khai)
-# app/google-services.json
+# Firebase configuration (giữ riêng cục bộ, không đẩy khóa/ID dự án lên Git)
+app/google-services.json
+.firebaserc
 
 # OS-specific files
 .DS_Store
