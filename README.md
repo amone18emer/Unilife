@@ -53,10 +53,9 @@ app/src/main/java/com/unilife/app/
 
 ## 🚀 Hướng dẫn build & kiểm thử
 
-1. Sao chép `app/google-services.json.example` thành `app/google-services.json` (hoặc dùng tệp `google-services.json` nội bộ do nhóm chia sẻ riêng, vì tệp thật đã được ẩn trong `.gitignore`).
-2. Mở thư mục dự án bằng **Android Studio** (chọn **Gradle JDK 17** trong *Settings → Build Tools → Gradle*).
-3. Đợi **Gradle Sync** hoàn tất và nhấn **Run (`Shift + F10`)** trên máy ảo hoặc thiết bị thật (`API 24+`).
-4. Chạy kiểm thử tự động từ dòng lệnh:
+1. Mở thư mục dự án bằng **Android Studio** (chọn **Gradle JDK 17** trong *Settings → Build Tools → Gradle*).
+2. Đợi **Gradle Sync** hoàn tất và nhấn **Run (`Shift + F10`)** trên máy ảo hoặc thiết bị thật (`API 24+`).
+3. Chạy kiểm thử tự động từ dòng lệnh:
    ```powershell
    .\gradlew.bat testDebugUnitTest assembleDebug
    ```
