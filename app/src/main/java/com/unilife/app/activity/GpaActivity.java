@@ -248,4 +248,4 @@ public class GpaActivity extends AppCompatActivity implements GradeAdapter.OnGra
                     Toast.makeText(this, R.string.gpa_deleted_success, Toast.LENGTH_SHORT).show();
                 });
     }
-}
+
