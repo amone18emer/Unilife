@@ -330,35 +330,4 @@ public class DeadlineActivity extends AppCompatActivity implements DeadlineAdapt
         dialog.show();
     }
 
-    private int indexOf(String[] array, String target, int defaultIndex) {
-        for (int i = 0; i < array.length; i++) {
-            if (array[i].equals(target)) {
-                return i;
-            }
-        }
-        return defaultIndex;
-    }
-
-    @Override
-    public void onToggleDone(Deadline deadline, boolean isChecked) {
-        String nextStatus = isChecked ? Deadline.STATUS_DONE : Deadline.STATUS_TODO;
-        deadlineDao.updateStatus(deadline.getId(), nextStatus);
-        loadDeadlines();
-        Toast.makeText(this,
-                isChecked ? R.string.deadline_marked_done : R.string.deadline_marked_todo,
-                Toast.LENGTH_SHORT).show();
-    }
-
-    @Override
-    public void onDelete(Deadline deadline) {
-        UiUtils.showDeleteConfirmDialog(
-                this,
-                getString(R.string.deadline_delete_title),
-                getString(R.string.deadline_delete_message, deadline.getTitle()),
-                () -> {
-                    deadlineDao.softDelete(deadline.getId());
-                    loadDeadlines();
-                    Toast.makeText(this, R.string.deadline_deleted_success, Toast.LENGTH_SHORT).show();
-                });
-    }
-}
+   
