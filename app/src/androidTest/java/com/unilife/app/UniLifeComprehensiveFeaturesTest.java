@@ -12,12 +12,7 @@ import androidx.test.espresso.UiController;
 import androidx.test.espresso.ViewAction;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.unilife.app.activity.DeadlineActivity;
 import com.unilife.app.activity.GpaActivity;
-import com.unilife.app.activity.MainActivity;
-import com.unilife.app.activity.NoteActivity;
-import com.unilife.app.activity.ScheduleActivity;
-import com.unilife.app.activity.SyncActivity;
 import com.unilife.app.database.DeadlineDao;
 import com.unilife.app.database.GradeDao;
 import com.unilife.app.database.NoteChecklistDao;

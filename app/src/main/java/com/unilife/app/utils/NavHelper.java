@@ -8,10 +8,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.unilife.app.R;
-import com.unilife.app.activity.DeadlineActivity;
-import com.unilife.app.activity.MainActivity;
-import com.unilife.app.activity.NoteActivity;
-import com.unilife.app.activity.ScheduleActivity;
 
 /**
  * Điều hướng thống nhất giữa 4 tab chính bằng {@link Intent#FLAG_ACTIVITY_REORDER_TO_FRONT}

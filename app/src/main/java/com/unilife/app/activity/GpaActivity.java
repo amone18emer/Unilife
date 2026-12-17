@@ -15,7 +15,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.unilife.app.R;
-import com.unilife.app.adapter.GradeAdapter;
 import com.unilife.app.database.GradeDao;
 import com.unilife.app.database.ScheduleDao;
 import com.unilife.app.model.Grade;
