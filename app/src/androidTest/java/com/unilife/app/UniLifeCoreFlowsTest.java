@@ -6,11 +6,7 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.unilife.app.activity.DeadlineActivity;
 import com.unilife.app.activity.GpaActivity;
-import com.unilife.app.activity.MainActivity;
-import com.unilife.app.activity.NoteActivity;
-import com.unilife.app.activity.ScheduleActivity;
 import com.unilife.app.database.DeadlineDao;
 import com.unilife.app.database.NoteDao;
 import com.unilife.app.database.ScheduleDao;
