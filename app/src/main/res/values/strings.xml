@@ -277,6 +277,53 @@
     <string name="theme_style_game">🎮 Chế độ Game</string>
     <string name="theme_desc_style_game">Nền tím đêm nổi bật sắc Neon</string>
 
+    <!-- Nhắc nhở Lịch học, Deadline, Báo cáo đầu ngày & TTS -->
+    <string name="reminder_channel_schedule_name">Nhắc lịch học</string>
+    <string name="reminder_channel_schedule_desc">Thông báo trước buổi học và đọc thành tiếng</string>
+    <string name="reminder_channel_deadline_name">Nhắc hạn bài tập</string>
+    <string name="reminder_channel_deadline_desc">Thông báo nhắc trước hạn nộp bài tập theo độ ưu tiên</string>
+    <string name="reminder_channel_digest_name">Báo cáo đầu ngày</string>
+    <string name="reminder_channel_digest_desc">Tóm tắt toàn bộ lịch học và bài tập trong ngày</string>
+
+    <string name="reminder_schedule_title">Sắp có lịch học: %1$s</string>
+    <string name="reminder_schedule_body_room">Thời gian: %1$s – %2$s · Phòng %3$s</string>
+    <string name="reminder_schedule_body_no_room">Thời gian: %1$s – %2$s</string>
+    <string name="reminder_schedule_tts">Nhắc lịch học môn %1$s, từ %2$s đến %3$s.</string>
+    <string name="reminder_schedule_tts_room">Nhắc lịch học môn %1$s, từ %2$s đến %3$s, tại phòng %4$s.</string>
+
+    <string name="reminder_deadline_title">Nhắc bài tập: %1$s</string>
+    <string name="reminder_deadline_body">Môn: %1$s · Hạn nộp: %2$s · Ưu tiên: %3$s</string>
+    <string name="reminder_deadline_body_no_subject">Hạn nộp: %1$s · Ưu tiên: %2$s</string>
+    <string name="reminder_deadline_tts">Nhắc hạn bài tập %1$s, hạn nộp ngày %2$s.</string>
+
+    <string name="reminder_digest_title">Lịch trình hôm nay (%1$s)</string>
+    <string name="reminder_digest_summary">%1$d tiết học · %2$d bài tập cần chú ý</string>
+    <string name="reminder_digest_empty">Hôm nay bạn không có lịch học hay bài tập đến hạn.</string>
+    <string name="reminder_digest_section_schedule">Lịch học hôm nay:</string>
+    <string name="reminder_digest_section_deadline">Bài tập đến hạn / quá hạn:</string>
+    <string name="reminder_digest_tts">Chào buổi sáng. Hôm nay bạn có %1$d tiết học và %2$d bài tập cần chú ý.</string>
+
+    <string name="reminder_action_confirm">Xác nhận</string>
+    <string name="reminder_action_mark_done">Đã xong</string>
+    <string name="reminder_action_snooze_15">Nhắc lại 15p</string>
+    <string name="reminder_action_snooze_more">Nhắc lại…</string>
+
+    <string name="reminder_snooze_picker_title">Nhắc lại sau bao lâu?</string>
+    <string name="reminder_snooze_15m">15 phút</string>
+    <string name="reminder_snooze_30m">30 phút</string>
+    <string name="reminder_snooze_1h">1 giờ</string>
+    <string name="reminder_snooze_2h">2 giờ</string>
+    <string name="reminder_snoozed_toast">Sẽ nhắc lại sau %1$s</string>
+    <string name="reminder_confirmed_deadline_toast">Đã đánh dấu hoàn thành bài tập</string>
+
+    <string name="reminder_settings_title">Cài đặt nhắc nhở &amp; Báo cáo ngày</string>
+    <string name="reminder_settings_digest_enable">Bật báo cáo lịch trình đầu ngày</string>
+    <string name="reminder_settings_digest_time">Giờ báo cáo đầu ngày: %1$s</string>
+    <string name="reminder_settings_tts_enable">Đọc thông báo thành tiếng (TTS tiếng Việt)</string>
+    <string name="reminder_settings_tts_note">Tự động tắt tiếng trong khung giờ yên tĩnh 22:00 – 06:30</string>
+    <string name="reminder_settings_saved">Đã lưu cài đặt nhắc nhở</string>
+    <string name="reminder_permission_rationale">Vui lòng cấp quyền thông báo để UniLife nhắc lịch học và bài tập kịp thời.</string>
+
     <!-- Hành động dùng chung -->
     <string name="action_save">Lưu</string>
     <string name="action_cancel">Hủy</string>

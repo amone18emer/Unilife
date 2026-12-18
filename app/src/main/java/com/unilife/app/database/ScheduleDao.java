@@ -43,6 +43,45 @@ public class ScheduleDao {
     }
 
     /**
+     * Lấy một môn học còn hoạt động theo ID cục bộ (dùng cho AlarmReceiver).
+     */
+    public Schedule getById(long id) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor c = db.query(
+                UniLifeDbHelper.TABLE_SCHEDULES,
+                null,
+                UniLifeDbHelper.COL_IS_DELETED + " = 0 AND " + UniLifeDbHelper.COL_ID + " = ?",
+                new String[]{String.valueOf(id)},
+                null, null, null, "1")) {
+            if (c.moveToFirst()) {
+                return fromCursor(c);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Lấy toàn bộ lịch học đang hoạt động để lập lịch nhắc nhở khi khởi động lại máy.
+     */
+    public List<Schedule> getAllActive() {
+        List<Schedule> result = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor c = db.query(
+                UniLifeDbHelper.TABLE_SCHEDULES,
+                null,
+                UniLifeDbHelper.COL_IS_DELETED + " = 0",
+                null,
+                null,
+                null,
+                UniLifeDbHelper.COL_DAY_OF_WEEK + " ASC, " + UniLifeDbHelper.COL_START_TIME + " ASC")) {
+            while (c.moveToNext()) {
+                result.add(fromCursor(c));
+            }
+        }
+        return result;
+    }
+
+    /**
      * Lấy danh sách môn học theo thứ trong tuần (2..8), sắp xếp giờ bắt đầu tăng dần (FR-02.1).
      */
     public List<Schedule> getByDayOfWeek(int dayOfWeek) {

@@ -23,6 +23,7 @@ import com.unilife.app.adapter.DeadlineAdapter;
 import com.unilife.app.database.DeadlineDao;
 import com.unilife.app.database.ScheduleDao;
 import com.unilife.app.model.Deadline;
+import com.unilife.app.reminder.ReminderScheduler;
 import com.unilife.app.utils.DateTimeUtils;
 import com.unilife.app.utils.NavHelper;
 import com.unilife.app.utils.ThemeManager;
@@ -318,8 +319,10 @@ public class DeadlineActivity extends AppCompatActivity implements DeadlineAdapt
             if (isEdit) {
                 deadlineDao.update(target);
             } else {
-                deadlineDao.insert(target);
+                long insertedId = deadlineDao.insert(target);
+                target.setId(insertedId);
             }
+            ReminderScheduler.scheduleForDeadline(this, target);
 
             dialog.dismiss();
             loadDeadlines();
@@ -343,6 +346,8 @@ public class DeadlineActivity extends AppCompatActivity implements DeadlineAdapt
     public void onToggleDone(Deadline deadline, boolean isChecked) {
         String nextStatus = isChecked ? Deadline.STATUS_DONE : Deadline.STATUS_TODO;
         deadlineDao.updateStatus(deadline.getId(), nextStatus);
+        deadline.setStatus(nextStatus);
+        ReminderScheduler.scheduleForDeadline(this, deadline);
         loadDeadlines();
         Toast.makeText(this,
                 isChecked ? R.string.deadline_marked_done : R.string.deadline_marked_todo,
@@ -357,6 +362,7 @@ public class DeadlineActivity extends AppCompatActivity implements DeadlineAdapt
                 getString(R.string.deadline_delete_message, deadline.getTitle()),
                 () -> {
                     deadlineDao.softDelete(deadline.getId());
+                    ReminderScheduler.cancelForDeadline(this, deadline.getId());
                     loadDeadlines();
                     Toast.makeText(this, R.string.deadline_deleted_success, Toast.LENGTH_SHORT).show();
                 });

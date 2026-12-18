@@ -1,6 +1,9 @@
 package com.unilife.app.activity;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.card.MaterialCardView;
@@ -20,6 +24,9 @@ import com.unilife.app.database.ScheduleDao;
 import com.unilife.app.model.Deadline;
 import com.unilife.app.model.Note;
 import com.unilife.app.model.Schedule;
+import com.unilife.app.reminder.ReminderNotificationHelper;
+import com.unilife.app.reminder.ReminderScheduler;
+import com.unilife.app.reminder.ReminderSettingsDialogHelper;
 import com.unilife.app.sync.FirebaseSyncManager;
 import com.unilife.app.utils.DateTimeUtils;
 import com.unilife.app.utils.NavHelper;
@@ -34,6 +41,7 @@ import java.util.List;
 public class MainActivity extends AppCompatActivity {
 
     private static final int MAX_HOME_DEADLINES = 3;
+    private static final int REQ_POST_NOTIFICATIONS = 1001;
 
     private ScheduleDao scheduleDao;
     private DeadlineDao deadlineDao;
@@ -70,6 +78,9 @@ public class MainActivity extends AppCompatActivity {
 
         bindViews();
         setupNavigationAndActions();
+        ReminderNotificationHelper.ensureChannels(this);
+        requestNotificationPermissionIfNeeded();
+        ReminderScheduler.scheduleDailyDigest(this);
     }
 
     @Override
@@ -128,6 +139,23 @@ public class MainActivity extends AppCompatActivity {
                 NavHelper.navigateTo(this, DeadlineActivity.class));
         findViewById(R.id.tvHomeSeeAllNotes).setOnClickListener(v ->
                 NavHelper.navigateTo(this, NoteActivity.class));
+
+        tvHomeDateSubtitle.setOnClickListener(v -> ReminderSettingsDialogHelper.show(this));
+        findViewById(R.id.cardNextSchedule).setOnLongClickListener(v -> {
+            ReminderSettingsDialogHelper.show(this);
+            return true;
+        });
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(
+                    this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQ_POST_NOTIFICATIONS);
+        }
     }
 
     private void refreshDashboard() {

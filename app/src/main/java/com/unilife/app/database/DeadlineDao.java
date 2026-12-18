@@ -55,6 +55,68 @@ public class DeadlineDao {
     }
 
     /**
+     * Lấy một bài tập còn hoạt động theo ID cục bộ (dùng cho AlarmReceiver).
+     */
+    public Deadline getById(long id) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor c = db.query(
+                UniLifeDbHelper.TABLE_DEADLINES,
+                null,
+                UniLifeDbHelper.COL_IS_DELETED + " = 0 AND " + UniLifeDbHelper.COL_ID + " = ?",
+                new String[]{String.valueOf(id)},
+                null, null, null, "1")) {
+            if (c.moveToFirst()) {
+                return fromCursor(c);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Lấy toàn bộ bài tập chưa hoàn thành để đặt lại lịch nhắc nhở.
+     */
+    public List<Deadline> getAllActivePending() {
+        List<Deadline> result = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor c = db.query(
+                UniLifeDbHelper.TABLE_DEADLINES,
+                null,
+                UniLifeDbHelper.COL_IS_DELETED + " = 0 AND " + UniLifeDbHelper.COL_STATUS + " != ?",
+                new String[]{Deadline.STATUS_DONE},
+                null,
+                null,
+                UniLifeDbHelper.COL_DUE_DATE + " ASC")) {
+            while (c.moveToNext()) {
+                result.add(fromCursor(c));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Lấy danh sách bài tập chưa hoàn thành có hạn nộp hôm nay hoặc quá hạn cho Báo cáo đầu ngày.
+     */
+    public List<Deadline> getDueOrOverdue(String todayIso) {
+        List<Deadline> result = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor c = db.query(
+                UniLifeDbHelper.TABLE_DEADLINES,
+                null,
+                UniLifeDbHelper.COL_IS_DELETED + " = 0 AND "
+                        + UniLifeDbHelper.COL_STATUS + " != ? AND "
+                        + UniLifeDbHelper.COL_DUE_DATE + " <= ?",
+                new String[]{Deadline.STATUS_DONE, todayIso},
+                null,
+                null,
+                UniLifeDbHelper.COL_DUE_DATE + " ASC")) {
+            while (c.moveToNext()) {
+                result.add(fromCursor(c));
+            }
+        }
+        return result;
+    }
+
+    /**
      * Lấy tối đa 3 bài tập chưa hoàn thành có hạn nộp gần nhất cho Trang chủ (BR-04).
      */
     public List<Deadline> getUpcomingDeadlines(int limit) {

@@ -23,6 +23,7 @@ import com.unilife.app.database.ScheduleDao;
 import com.unilife.app.model.Deadline;
 import com.unilife.app.model.Note;
 import com.unilife.app.model.Schedule;
+import com.unilife.app.reminder.ReminderScheduler;
 import com.unilife.app.utils.DateTimeUtils;
 import com.unilife.app.utils.NavHelper;
 import com.unilife.app.utils.ThemeManager;
@@ -206,8 +207,10 @@ public class ScheduleActivity extends AppCompatActivity implements ScheduleAdapt
             if (isEdit) {
                 scheduleDao.update(target);
             } else {
-                scheduleDao.insert(target);
+                long insertedId = scheduleDao.insert(target);
+                target.setId(insertedId);
             }
+            ReminderScheduler.scheduleForClass(this, target);
 
             dialog.dismiss();
             Toast.makeText(this, R.string.schedule_saved_success, Toast.LENGTH_SHORT).show();
@@ -305,6 +308,7 @@ public class ScheduleActivity extends AppCompatActivity implements ScheduleAdapt
                 getString(R.string.schedule_delete_message, schedule.getSubjectName()),
                 () -> {
                     scheduleDao.softDelete(schedule.getId());
+                    ReminderScheduler.cancelForClass(this, schedule.getId());
                     loadSchedulesForSelectedDay();
                     Toast.makeText(this, R.string.schedule_deleted_success, Toast.LENGTH_SHORT).show();
                 });
