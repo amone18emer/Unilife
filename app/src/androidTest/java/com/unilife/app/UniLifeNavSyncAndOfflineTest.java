@@ -8,8 +8,12 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.espresso.Espresso;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.unilife.app.activity.AuthActivity;
+import com.unilife.app.activity.MainActivity;
+import com.unilife.app.activity.NoteDetailActivity;
 import com.unilife.app.database.NoteDao;
 import com.unilife.app.database.ScheduleDao;
+import com.unilife.app.model.BaseSyncModel;
 import com.unilife.app.model.Note;
 import com.unilife.app.model.Schedule;
 import com.unilife.app.sync.FirebaseSyncManager;

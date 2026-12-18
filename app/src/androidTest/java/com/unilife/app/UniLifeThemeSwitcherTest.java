@@ -3,6 +3,7 @@ package com.unilife.app;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.unilife.app.activity.MainActivity;
 import com.unilife.app.utils.ThemeManager;
 
 import org.junit.Before;
